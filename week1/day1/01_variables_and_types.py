@@ -38,3 +38,13 @@ raw_bytes = b"hello"
 print("\n=== 3. Other Built-in Types (Preview) ===")
 print("complex:", signal, "->", type(signal), "(scientific/signal math)")
 print("bytes  :", raw_bytes, "->", type(raw_bytes), "(files, images, network payloads)")
+
+# 4. Multiple assignment & unpacking (very common in Python and ML!)
+a, b = 10, 20
+p1 = p2 = "open"
+priorities = ["low", "medium", "high"]
+low_lvl, mid_lvl, high_lvl = priorities   # Unpack a list into variables (counts must match!)
+
+print("\n=== 4. Multiple Assignment & Unpacking ===")
+print("a, b:", a, b, "| p1, p2:", p1, p2)
+print("Unpacked:", low_lvl, mid_lvl, high_lvl)
