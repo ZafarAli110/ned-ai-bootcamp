@@ -9,10 +9,13 @@ import csv
 import json
 import os
 import tempfile
+# Both `dataclasses` and `typing` are BUILT-IN Python standard library modules (no `pip install`!).
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Literal
 
+# `Literal[...]` restricts a type hint to ONLY these exact allowed strings
+# (like TypeScript `"low" | "medium" | "high"` or a lightweight C# enum).
 Priority = Literal["low", "medium", "high"]
 Status = Literal["open", "in_progress", "done"]
 
