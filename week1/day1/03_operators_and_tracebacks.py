@@ -29,9 +29,11 @@ print(f"is_open={is_open}, is_large={is_large}, is_ready={is_ready}")
 # Uncomment either broken line below during class to trigger the real traceback live!
 print("\n=== 2. Debugging Demo 1: TypeError (str + int) ===")
 ticket_count = 5
-# broken = "Open tickets: " + ticket_count   # TypeError: can only concatenate str (not "int") to str
-fixed = f"Open tickets: {ticket_count}"
-print(fixed)
+# broken = "Open tickets: " + ticket_count          # TypeError: can only concatenate str (not "int") to str
+fixed_concat = "Open tickets: " + str(ticket_count)  # Fix 1: convert int -> str for concatenation
+fixed_fstring = f"Open tickets: {ticket_count}"      # Fix 2: use an f-string (preferred)
+print(fixed_concat)
+print(fixed_fstring)
 
 print("\n=== 3. Debugging Demo 2: ValueError (bad numeric string) ===")
 raw_input_hours = "2.5"

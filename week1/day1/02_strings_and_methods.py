@@ -19,12 +19,20 @@ print("upper()  :", upper_title)
 print("replace():", fixed_title)
 print("split()  :", words)
 
-# 2. Basic f-strings: put `f` before quotes and variables/math inside { }
-print("\n=== 2. Basic f-strings ===")
+# 2. String concatenation (`+` joins strings together)
+first_name = "Ayesha"
+last_name = "Khan"
+full_name = first_name + " " + last_name
+print("\n=== 2. String Concatenation (+) ===")
+print("Full name:", full_name)
+print("With number:", "Ticket #" + str(101))  # Must convert int -> str when using +
+
+# 3. Basic f-strings: put `f` before quotes and variables/math inside { }
+print("\n=== 3. Basic f-strings ===")
 print(f"Ticket: {fixed_title}")
 print(f"Double hours: {hours * 2}")
 
-# 3. Number formatting inside f-strings: {value:format_spec}
+# 4. Number formatting inside f-strings: {value:format_spec}
 #    Everything AFTER the colon `:` tells Python how to display the number:
 #      .1f   -> fixed decimal (f) with 1 digit, rounded        (3.56 -> 3.6)
 #      .2f   -> fixed decimal (f) with 2 digits after the dot  (3.5 -> 3.50)
