@@ -19,13 +19,17 @@ print("upper()  :", upper_title)
 print("replace():", fixed_title)
 print("split()  :", words)
 
-# 2. String concatenation (`+` joins strings together)
+# 2. String concatenation (`+` joins strings into ONE string; no auto space)
 first_name = "Ayesha"
 last_name = "Khan"
 full_name = first_name + " " + last_name
-print("\n=== 2. String Concatenation (+) ===")
-print("Full name:", full_name)
-print("With number:", "Ticket #" + str(101))  # Must convert int -> str when using +
+print("\n=== 2. String Concatenation (+) vs Comma (,) in print() ===")
+print("Concat with + :", full_name)
+print("With number   :", "Ticket #" + str(101))  # `+` requires str on both sides (else TypeError)
+
+# Comma `,` inside print() is NOT concatenation: it passes separate arguments to print().
+# print() automatically puts a space between them and converts numbers to text for display.
+print("Comma in print:", "Ticket #", 101, "| Hours:", hours)
 
 # 3. Basic f-strings: put `f` before quotes and variables/math inside { }
 print("\n=== 3. Basic f-strings ===")
