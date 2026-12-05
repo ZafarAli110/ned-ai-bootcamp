@@ -1,7 +1,7 @@
 """13: Class 3 Demo: pathlib, JSON/CSV persistence, try/except/else/finally, @dataclass OOP, and env config.
 
 Saves real files inside `sample_data/` (ignored by .gitignore) so you can open
-`sample_data/tickets.json` and `sample_data/tickets.csv` in VS Code and run this script
+`sample_data/oop_tickets.json` and `sample_data/oop_tickets.csv` in VS Code and run this script
 twice to see tickets persist across program restarts!
 
 Run in classroom:
@@ -101,8 +101,8 @@ def main() -> None:
     print(f"Environment (from env var): {app_env}")
 
     data_dir = Path("sample_data")
-    json_file = data_dir / "tickets.json"
-    csv_file = data_dir / "tickets.csv"
+    json_file = data_dir / "oop_tickets.json"
+    csv_file = data_dir / "oop_tickets.csv"
 
     writer_store = TicketStore(json_file)
     writer_store.add("Practice pathlib and JSON", priority="high")
