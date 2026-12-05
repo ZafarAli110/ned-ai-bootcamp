@@ -13,7 +13,9 @@ from pathlib import Path
 #    Path objects overload `/` to join paths and return a NEW Path object.
 #    That is why `notes_file` and `csv_file` have methods like `.open()`, `.read_text()`, `.write_text()`.
 data_folder = Path("sample_data")
-data_folder.mkdir(exist_ok=True)
+# `exist_ok=True`: do NOT crash with FileExistsError if `sample_data` already exists on the 2nd run!
+# Tip: for nested folders like `Path("outputs/sample_data")`, add `parents=True` as well.
+data_folder.mkdir(parents=True, exist_ok=True)
 
 # File open modes (passed to `.open(mode)`):
 #   "r" = read   (default; fails with FileNotFoundError if missing)
