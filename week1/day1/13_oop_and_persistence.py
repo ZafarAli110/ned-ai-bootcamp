@@ -67,6 +67,9 @@ class TicketStore:
     def save(self, tickets: list[Ticket]) -> None:
         """Write tickets to disk as formatted JSON."""
         self._path.parent.mkdir(parents=True, exist_ok=True)
+        # `asdict(ticket)` (from built-in `dataclasses`) converts a Ticket object into a plain dict
+        # because `json.dumps()` cannot serialize custom class objects directly.
+        # On load, `Ticket(**item)` does the exact reverse (dict -> Ticket).
         payload = [asdict(ticket) for ticket in tickets]
         self._path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
