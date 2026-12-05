@@ -1,7 +1,7 @@
 """01: Variables, core data types, type(), and type conversions (plain Python)."""
 
 # 1. Variables bind names to values (use snake_case in Python)
-student_name = "Ayesha"     # str   (text)
+student_name = "Zafar Ali"     # str   (text)
 ticket_id = 101             # int   (whole number)
 hours = 3.5                 # float (decimal number)
 is_urgent = True            # bool  (True or False, capitalized)

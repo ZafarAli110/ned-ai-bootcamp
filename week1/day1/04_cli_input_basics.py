@@ -5,12 +5,13 @@ In class, uncomment the two `input(...)` lines below to type live values in the 
 
 # 1. Reading text from the user (input() ALWAYS returns a string)
 # name = input("Enter your name: ")
-# raw_hours = input("Enter hours worked (e.g. 2.5): ")
+# raw_hours = input("Enter hours worked (e.g. 2): ")
+# raw_rate = input("Enter hourly rate (e.g. 2000): ")
 
 # Sample values so running this file works immediately without pausing:
-name = "  Ayesha  "
-raw_hours = "3.5"
-raw_rate = "2500"
+name = "  Zafar Ali  "
+raw_hours = "2"
+raw_rate = "2000"
 
 # 2. Clean text with .strip() and convert strings to numbers with float() / int()
 clean_name = name.strip()

@@ -20,11 +20,14 @@ print("can_start      :", can_start)
 #    Falsy values: False, None, 0, 0.0, "", [], {}
 #    Everything else is Truthy!
 print("\n=== 2. Truthy vs Falsy ===")
-print("bool('')     :", bool(""))
-print("bool('Fix')  :", bool("Fix"))
+print("bool('')     :", bool("")) 
 print("bool(0)      :", bool(0))
+print("bool(0.0)    :", bool(0.0))
 print("bool([])     :", bool([]))
+print("bool({})     :", bool({}))
+print("bool('Fix')  :", bool("Fix"))
 print("bool(['T1']) :", bool(["T1"]))
+print("bool({'id':1}):", bool({"id": 1}))
 
 # 3. if / elif / else + checking None with `is None`
 print("\n=== 3. if / elif / else ===")

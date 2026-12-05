@@ -20,6 +20,7 @@ def add(x, y):
     return x + y
 
 print("=== 1. Calling Plain Functions ===")
+print("docstring of add:", add.__doc__)
 print(format_estimate("  Build login page  ", 4.0, 2500.0))
 print("Custom 20% buffer:", calculate_total(4.0, 2500.0, buffer=0.20))
 
@@ -81,19 +82,52 @@ def print_ticket_info(title, **details):
 
 print("\n=== 5. *args, **kwargs & Unpacking ===")
 print("total_hours(2, 3.5, 1):", total_hours(2, 3.5, 1))
-print_ticket_info("Fix bug", priority="high", owner="Ayesha")
+print_ticket_info("Fix bug", priority="high", owner="Ayesha")  # details is a dict
+print_ticket_info("Write docs")                                # optional! details is {}
+# print_ticket_info("Fix bug", "high")                         # TypeError: **details only accepts name=value args
 
 # Unpacking a dict into keyword arguments with ** (you will see `Ticket(**row)` in Class 3!)
 sample_args = {"hours": 2.0, "rate": 3000.0}
 print("Unpacked **dict:", calculate_total(**sample_args))
 
 
+# Combining regular params, *args (tuple), and **kwargs (dict) in one function
+# Order must always be: regular -> *args -> **kwargs
+def log_session(student, *scores, **metadata):
+    print(f"Student: {student} | scores (tuple): {scores} | metadata (dict): {metadata}")
+
+
+log_session("Fatima", 80, 90, 95, topic="OOP", mode="live")
+log_session("Zain")  # both optional -> scores=(), metadata={}
+
+# Unpacking BOTH *list and **dict when calling:
+scores_list = [75, 85]
+meta_dict = {"topic": "Functions", "graded": True}
+log_session("Zain", *scores_list, **meta_dict)
+
+
 # 6. Lambda: a tiny one-line anonymous function (like `x => x * 2` in JS / C#)
+# Normal function
+def double(x):
+    return x * 2
+
+# Equivalent lambda (no name, no `def`, no `return` keyword)
+double_lambda = lambda x: x * 2
+print("Normal double function: ", double(2))
+print("Normal double_lambda: ", double_lambda(2))
+
 #    Most useful as a `key=` for sorting!
 tasks = [("Docs", 1), ("FastAPI", 4), ("Setup", 2)]
-sorted_by_hours = sorted(tasks, key=lambda item: item[1])
+
+def get_hours(item):
+    return item[1]
+
+sorted_by_hours = sorted(tasks, key=get_hours)
+print("Sorted by hours without lambda:", sorted_by_hours)
+
 print("\n=== 6. Lambda (Quick One-Line Function) ===")
-print("Sorted by hours:", sorted_by_hours)
+sorted_by_hours = sorted(tasks, key=lambda item: item[1])
+print("Sorted by hours with lambda:", sorted_by_hours)
 
 
 # 7. Bonus: What a Decorator (`@name`) Does
