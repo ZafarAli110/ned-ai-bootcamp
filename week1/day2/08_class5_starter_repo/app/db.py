@@ -1,4 +1,8 @@
-"""SQLite persistence layer for the Mini Ticket Tracker starter repo."""
+"""SQLite persistence layer for the Mini Ticket Tracker starter repo.
+
+All SQL queries live in this file so `app/main.py` (FastAPI) and `ui/streamlit_app.py`
+(Streamlit) stay clean and never write raw SQL directly.
+"""
 
 import sqlite3
 from datetime import UTC, datetime
@@ -7,13 +11,15 @@ from typing import Any
 
 
 def _connect(db_path: Path) -> sqlite3.Connection:
+    """Open a connection to the SQLite `.db` file (creates it if it does not exist yet)."""
     conn = sqlite3.connect(db_path)
+    # `sqlite3.Row` lets us read columns by name (`row["title"]`) and convert rows with `dict(row)`.
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db(db_path: Path) -> None:
-    """Create the tickets table if it does not exist."""
+    """Create the `tickets` table if it does not exist."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with _connect(db_path) as conn:
         conn.execute(
@@ -37,9 +43,10 @@ def create_ticket(
     description: str = "",
     priority: str = "medium",
 ) -> dict[str, Any]:
-    """Insert a ticket using parameterized SQL and return the created row."""
+    """Insert a ticket using parameterized `?` SQL and return the created row."""
     created_at = datetime.now(UTC).isoformat()
     with _connect(db_path) as conn:
+        # `cursor` is the handle returned by `conn.execute(...)` that tracks the SQL statement.
         cursor = conn.execute(
             """
             INSERT INTO tickets (title, description, priority, status, created_at)
@@ -48,7 +55,9 @@ def create_ticket(
             (title.strip(), description.strip(), priority, created_at),
         )
         conn.commit()
+        # `cursor.lastrowid` holds the auto-incremented `id` SQLite just assigned.
         ticket_id = cursor.lastrowid
+        # `(ticket_id,)` has a trailing comma to make a 1-item tuple.
         row = conn.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
     return dict(row)
 
@@ -56,6 +65,7 @@ def create_ticket(
 def list_tickets(db_path: Path) -> list[dict[str, Any]]:
     """Return all tickets ordered newest first."""
     with _connect(db_path) as conn:
+        # `.fetchall()` reads all matching rows from the cursor into a list.
         rows = conn.execute("SELECT * FROM tickets ORDER BY id DESC").fetchall()
     return [dict(row) for row in rows]
 
@@ -63,6 +73,7 @@ def list_tickets(db_path: Path) -> list[dict[str, Any]]:
 def get_ticket(db_path: Path, ticket_id: int) -> dict[str, Any] | None:
     """Return a single ticket by ID, or None if not found."""
     with _connect(db_path) as conn:
+        # `.fetchone()` returns one sqlite3.Row, or None if no row matched.
         row = conn.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
     return dict(row) if row is not None else None
 

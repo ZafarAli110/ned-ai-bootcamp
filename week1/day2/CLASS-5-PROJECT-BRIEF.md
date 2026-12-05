@@ -1,7 +1,7 @@
 # Class 5 Project Brief: Mini Task/Ticket Tracker API
 
-**Session:** Module 1, Class 5 (TA-Led Integration Sprint, Sunday 2:45 PM to 4:30 PM + Demos 4:30 PM to 5:00 PM)
-**Starter Repo:** `bootcamp/week1/day2/starter-repo/`
+**Session:** Module 1, Class 5 (TA-Led Integration Sprint, Sunday 2:40 PM to 4:30 PM + Demos 4:30 PM to 5:00 PM)
+**Starter Repo:** `week1/day2/starter-repo/`
 
 ## Objective
 Combine Python functions/classes, SQLite persistence, FastAPI, Pydantic validation, Streamlit, `pytest`, and Git into one working full-stack application.

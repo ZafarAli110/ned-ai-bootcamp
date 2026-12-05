@@ -31,11 +31,15 @@
 ### Sunday (Day 2 Slides: `module-01-day-2`, Classes 4 & 5)
 | Time | Block | Mode | Artifact |
 |---|---|---|---|
-| 09:00 - 11:15 | **Class 4 (Part A):** Git, `pytest`, HTTP & FastAPI | Teach + Demo | `day2/class4_ticket_api/schemas.py`, `main.py`, `test_api.py` |
+| 09:00 - 09:40 | **Git & GitHub Basics** | Teach + Micro-Lab | `status/diff/add/commit/log`, `.gitignore`, `README`, branch/PR, 1-slide merge conflict overview |
+| 09:40 - 10:15 | **`pytest` & Debugging Basics** | Demo + Micro-Lab | `day2/test/pytest_basics_01.py`, `day2/test/test_01_pytest_basics.py`, `day2/test/test_01b_day1_math_helper.py` |
+| 10:15 - 11:15 | **Streamlit Basics -> Incremental Todo UI** | Demo + Lab | `day2/streamlit/01_hello_text.py` -> `07_todo_step2_filter_done.py`, `day2/lab_streamlit_todo.md` |
 | 11:15 - 11:30 | Break | | |
-| 11:30 - 13:00 | **Class 4 (Part B):** SQLite, Streamlit & Lab 4 | Demo + Lab | `day2/class4_ticket_api/db.py`, `ui.py` + `day2/lab4_fastapi_sqlite_pytest.md` |
+| 11:30 - 12:25 | **HTTP/REST + FastAPI + Pydantic + Tests** | Demo + Lab | `day2/04_fastapi_no_validation.py`, `day2/test/fastapi_todo_memory_05.py`, `day2/test/test_05_fastapi_todo_memory.py` |
+| 12:25 - 13:00 | **Bind Streamlit -> FastAPI** | Demo + Check | `day2/streamlit/08_todo_step3_fastapi.py` calling `test/fastapi_todo_memory_05.py` |
 | 13:00 - 14:00 | Lunch & Prayer Break | | |
-| 14:00 - 16:30 | **Class 5:** TA-Led Integration Sprint | Sprint | `day2/CLASS-5-PROJECT-BRIEF.md` + `day2/starter-repo/` |
+| 14:00 - 14:40 | **SQLite Persistence & `.env`** | Demo | `day2/07_sqlite_basics.py` -> `day2/class4_ticket_api/` (same tests + UI, now persisted!) |
+| 14:40 - 16:30 | **Class 5:** TA-Led Integration Sprint | Sprint | `day2/CLASS-5-PROJECT-BRIEF.md` + `day2/starter-repo/` |
 | 16:30 - 17:00 | Live Student Demos & Wrap-up | Demos | 4 to 5 quick 2-min demos + 100-pt rubric |
 
 ---
@@ -87,24 +91,32 @@
 
 ---
 
-### Block 4: Class 4 (Sunday 11:00 - 14:45)
-1. **Slides:** Present the **Class 4** section of `module-01-day-2` (Git/PRs, `pytest` AAA & `tmp_path`, HTTP/REST status codes, FastAPI + Pydantic + `/docs`, parameterized SQLite, Streamlit + `httpx`).
-2. **Live Demo (`day2/class4_ticket_api/`):**
-   - Show `.gitignore` blocking `.venv/`, `.env`, and `*.db`.
-   - Walk through `schemas.py` (`Literal` + `Field(min_length=1)`), then `db.py` (stress **`?` placeholders** vs f-string SQL injection, and trailing comma `(ticket_id,)`), then `main.py` (`create_app()` factory).
-   - Start FastAPI:
+### Block 4: Class 4 (Sunday 09:00 - 14:40, with Break & Lunch)
+1. **Git & GitHub (09:00 - 09:40):** Walk through `status`, `diff`, `add`, `commit`, `log`, `.gitignore` (blocking `.venv/`, `.env`, `*.db`), `README.md`, feature branch + PR, and a 1-slide overview of merge conflicts (no deep conflict drill).
+2. **`pytest` & Debugging Basics (09:40 - 10:15):**
+   - Run `pytest -v week1/day2/test/test_01_pytest_basics.py week1/day2/test/test_01b_day1_math_helper.py` to teach Arrange-Act-Assert (normal, edge, `with pytest.raises`, `@pytest.mark.parametrize`) on plain functions and Day 1's `math_helper.py`, plus reading a traceback and setting 1 breakpoint.
+3. **Streamlit Basics -> Incremental Todo UI (10:15 - 11:15):**
+   - Walk `day2/streamlit/` in order: `01_hello_text.py` -> `02_inputs_and_buttons.py` -> `03_layout_and_table.py` (Student Dashboard, no `pandas`) -> `04_session_state_counter.py` (`st.session_state` in server RAM vs DevTools `sessionStorage`/`localStorage`/cookies) -> `05_basic_form.py` (`st.form`).
+   - Assign `day2/lab_streamlit_todo.md` (25 min): students build the Todo UI incrementally (`06_todo_step1_add_list.py` -> `07_todo_step2_filter_done.py`) and observe data disappearing on browser refresh. Mention the Register/Login UI as a take-home exercise.
+4. **HTTP/REST + FastAPI + Pydantic + Endpoint Tests (11:30 - 12:25):**
+   - Start `uvicorn 04_fastapi_no_validation:app --app-dir week1/day2 --reload`, hit it with `curl` and `/docs`, and **intentionally break it** with bad JSON (`{"title": 12345, "priority": "banana"}`).
+   - Switch to `uvicorn fastapi_todo_memory_05:app --app-dir week1/day2/test --reload` to show Pydantic fixing validation (`422`), proper REST status codes (`201`, `404`), and Swagger `/docs`.
+   - Exercise (15 min): students write `TestClient` tests like `pytest -v week1/day2/test/test_05_fastapi_todo_memory.py`.
+5. **Bind Streamlit -> FastAPI (12:25 - 13:00):**
+   - Keep `fastapi_todo_memory_05` running and start `streamlit run week1/day2/streamlit/08_todo_step3_fastapi.py` to show `st.session_state` replaced by `httpx` calls.
+6. **SQLite Persistence & `.env` (14:00 - 14:40, right after lunch):**
+   - Run `python week1/day2/07_sqlite_basics.py` to teach `CREATE TABLE`, `INSERT`, `SELECT`, `UPDATE`, `DELETE`, `WHERE`, `?` placeholders vs SQL injection, and `os.getenv()`.
+   - Snap the full stack together with `day2/class4_ticket_api/`:
      ```bash
-     uvicorn class4_ticket_api.main:app --app-dir bootcamp/week1/day2 --reload
+     uvicorn class4_ticket_api.main:app --app-dir week1/day2 --reload
+     pytest -v week1/day2/class4_ticket_api/test_api.py
+     streamlit run week1/day2/class4_ticket_api/ui.py
      ```
-   - Open `http://127.0.0.1:8000/docs`, send a `POST /tickets` (`201`), trigger a `422` with invalid priority, and trigger a `404` on `/tickets/999`.
-   - Run `pytest -v bootcamp/week1/day2/class4_ticket_api/test_api.py` and explain how `tmp_path` keeps tests isolated.
-   - Launch Streamlit in a second terminal (`streamlit run bootcamp/week1/day2/class4_ticket_api/ui.py`) to show UI -> FastAPI -> SQLite working live.
-3. **Assign Lab 4 (`day2/lab4_fastapi_sqlite_pytest.md`, 30 min):**
-   - Students branch (`git checkout -b feat/ticket-stats`), add `GET /tickets/stats` with parameterized `GROUP BY` SQL, and write `test_ticket_stats(tmp_path)`.
+   - Point out the architecture payoff: swapping in-memory storage for SQLite leaves the API contract, `pytest` tests (`tmp_path`), and Streamlit UI intact.
 
 ---
 
-### Block 5: Class 5 Integration Sprint & Demos (Sunday 14:45 - 17:00)
+### Block 5: Class 5 Integration Sprint & Demos (Sunday 14:40 - 17:00)
 1. **Slides:** Show the last 2 slides of `module-01-day-2` (Starter Repo Baseline + 100-Point Rubric).
 2. **Hand off `day2/starter-repo/` + `day2/CLASS-5-PROJECT-BRIEF.md`:**
    - Have students verify `pytest -v` shows **2 passed, 3 skipped** before editing anything.

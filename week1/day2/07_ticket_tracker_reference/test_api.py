@@ -1,18 +1,28 @@
-"""Automated pytest suite for Class 4 Ticket Tracker API using tmp_path isolation."""
+"""Automated pytest suite for the Ticket Tracker API using `tmp_path` isolation.
+
+What is `tmp_path`?
+- `tmp_path` is a built-in pytest fixture that automatically creates a brand-new,
+  empty temporary folder for EACH test function and cleans it up afterward.
+- Passing `tmp_path / "test_class4.db"` into `create_app(...)` ensures tests never
+  modify or pollute your real `class4_tickets.db` file!
+"""
 
 import sys
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-DAY2_DIR = Path(__file__).resolve().parents[1]
-if str(DAY2_DIR) not in sys.path:
-    sys.path.insert(0, str(DAY2_DIR))
+# Add this folder (`07_ticket_tracker_reference/`) to `sys.path` so `from main import create_app`
+# works whether pytest is run from `week1/day2/` or from inside `07_ticket_tracker_reference/`.
+REF_DIR = Path(__file__).resolve().parent
+if str(REF_DIR) not in sys.path:
+    sys.path.insert(0, str(REF_DIR))
 
-from class4_ticket_api.main import create_app
+from main import create_app
 
 
 def _make_client(tmp_path: Path) -> TestClient:
+    """Create a TestClient backed by a fresh temporary SQLite file."""
     app = create_app(db_path=tmp_path / "test_class4.db")
     return TestClient(app)
 

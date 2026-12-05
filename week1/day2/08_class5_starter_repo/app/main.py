@@ -4,26 +4,35 @@ from contextlib import asynccontextmanager
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, status
 
 from app import db
 from app.schemas import TicketCreate, TicketOut, TicketUpdate
 
+# Load variables from `.env` (like DB_PATH) before calling `os.getenv(...)`.
+load_dotenv()
+
 DEFAULT_DB_PATH = Path(os.getenv("DB_PATH", "tickets.db"))
 
 
 def create_app(db_path: Path | None = None) -> FastAPI:
-    """Create a FastAPI app configured with the given SQLite database path."""
+    """Create a FastAPI app configured with the given SQLite database path (isolated for pytest)."""
     resolved_db = db_path or DEFAULT_DB_PATH
     if db_path is not None:
         db.init_db(resolved_db)
 
+    # What is `@asynccontextmanager` + `lifespan`?
+    # FastAPI runs code BEFORE `yield` once when the server starts up (creating the SQLite table),
+    # and runs any code AFTER `yield` once when the server shuts down (Ctrl+C).
+    # Mental model: like `beforeAll` / `afterAll` in JS tests or `IHostedService` in C#.
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         db.init_db(resolved_db)
         yield
 
     application = FastAPI(title="Mini Ticket Tracker API", version="0.1.0", lifespan=lifespan)
+    # `application.state` stores app-wide config (like which SQLite file to use).
     application.state.db_path = resolved_db
 
     @application.get("/health")
@@ -36,9 +45,10 @@ def create_app(db_path: Path | None = None) -> FastAPI:
 
     @application.post("/tickets", response_model=TicketOut, status_code=status.HTTP_201_CREATED)
     def post_ticket(payload: TicketCreate) -> dict:
+        # FastAPI already validated `payload` against `TicketCreate` before this line runs.
         if not payload.title.strip():
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail="Title cannot be blank whitespace.",
             )
         return db.create_ticket(
@@ -63,4 +73,5 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     return application
 
 
+# Default FastAPI instance loaded by `uvicorn app.main:app --reload`.
 app = create_app()
