@@ -1,4 +1,4 @@
-"""10: Beginner File I/O: pathlib, text files, CSV, JSON, and FileNotFoundError.
+"""11: Beginner File I/O: pathlib, text files, CSV, JSON, and FileNotFoundError.
 
 Creates a local `sample_data/` folder (ignored by .gitignore) so you can open
 the generated notes.txt, tickets.json, and tickets.csv files in VS Code!
@@ -49,6 +49,9 @@ print("\n=== 2. JSON File (sample_data/tickets.json) ===")
 print(loaded_tickets)
 
 # 4. Write and read a CSV file (best for Excel / spreadsheets)
+#    Why "Dict" in DictWriter / DictReader? Each ROW is a dict (mapping column name -> value),
+#    instead of a plain list of strings like `csv.reader` gives.
+#    Note: CSV stores plain text, so `DictReader` returns values as strings (`'1'`, not `1`).
 csv_file = data_folder / "tickets.csv"   # Path object -> has .open() method
 with csv_file.open("w", newline="", encoding="utf-8") as file:  # "w" = write/overwrite
     writer = csv.DictWriter(file, fieldnames=["id", "title", "status"])
@@ -67,3 +70,7 @@ try:
     missing_file.read_text(encoding="utf-8")
 except FileNotFoundError:
     print(f"Handled safely: {missing_file} does not exist yet.")
+except Exception as err:
+    # `Exception` is the generic catch-all for normal runtime errors (like C# `Exception`).
+    # Always catch specific errors first; avoid bare `except:` so Ctrl+C still works.
+    print(f"Unexpected error: {err}")
