@@ -1,14 +1,16 @@
-"""Class 3 Demo: pathlib, JSON/CSV persistence, try/except/else/finally, @dataclass OOP, and env config.
+"""13: Class 3 Demo: pathlib, JSON/CSV persistence, try/except/else/finally, @dataclass OOP, and env config.
 
-Run in classroom or automated check:
-    python class3_oop_persistence.py --demo
+Saves real files inside `sample_data/` (ignored by .gitignore) so you can open
+`sample_data/tickets.json` and `sample_data/tickets.csv` in VS Code and run this script
+twice to see tickets persist across program restarts!
+
+Run in classroom:
+    python week1/day1/13_oop_and_persistence.py
 """
 
-import argparse
 import csv
 import json
 import os
-import tempfile
 # Both `dataclasses` and `typing` are BUILT-IN Python standard library modules (no `pip install`!).
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -28,7 +30,7 @@ Status = Literal["open", "in_progress", "done"]
 #         self.priority = priority
 #         self.status = status
 #
-# Modern @dataclass way (auto-generates __init__, print formatting, and == comparison):
+# Modern @dataclass way (auto-generates __init__, __repr__ for print, and == comparison):
 @dataclass
 class Ticket:
     """Typed domain model for a support/engineering ticket (like a C# record)."""
@@ -59,11 +61,11 @@ class TicketStore:
         else:
             return [Ticket(**item) for item in items]
         finally:
-            # Demonstrates finally block running whether load succeeded or recovered.
+            # `finally` always runs whether load succeeded or recovered from an error.
             pass
 
     def save(self, tickets: list[Ticket]) -> None:
-        """Write tickets atomically as formatted JSON."""
+        """Write tickets to disk as formatted JSON."""
         self._path.parent.mkdir(parents=True, exist_ok=True)
         payload = [asdict(ticket) for ticket in tickets]
         self._path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -93,38 +95,28 @@ class TicketStore:
         return len(tickets)
 
 
-def run_demo() -> None:
-    """Demonstrate persistence across TicketStore instances using a temp folder."""
+def main() -> None:
+    """Persist tickets in `sample_data/` so data survives program restarts."""
     app_env = os.getenv("BOOTCAMP_ENV", "local-dev")
     print(f"Environment (from env var): {app_env}")
 
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        tmp = Path(tmp_dir)
-        json_file = tmp / "tickets.json"
-        csv_file = tmp / "tickets.csv"
+    data_dir = Path("sample_data")
+    json_file = data_dir / "tickets.json"
+    csv_file = data_dir / "tickets.csv"
 
-        writer_store = TicketStore(json_file)
-        writer_store.add("Configure .venv and .gitignore", priority="high")
-        writer_store.add("Refactor tracker into @dataclass", priority="medium")
+    writer_store = TicketStore(json_file)
+    writer_store.add("Practice pathlib and JSON", priority="high")
+    writer_store.add("Refactor tracker into @dataclass", priority="medium")
 
-        # Simulate program restart with a fresh TicketStore pointing at the same file
-        reader_store = TicketStore(json_file)
-        loaded = reader_store.load()
-        print(f"Reloaded {len(loaded)} ticket(s) from {json_file.name}:")
-        for ticket in loaded:
-            print(f"  - #{ticket.id} [{ticket.priority}] {ticket.title} ({ticket.status})")
+    # Simulate program restart with a fresh TicketStore pointing at the same file
+    reader_store = TicketStore(json_file)
+    loaded = reader_store.load()
+    print(f"Loaded {len(loaded)} ticket(s) from {json_file}:")
+    for ticket in loaded:
+        print(f"  - #{ticket.id} [{ticket.priority}] {ticket.title} ({ticket.status})")
 
-        exported_rows = reader_store.export_csv(csv_file)
-        print(f"Exported {exported_rows} row(s) to {csv_file.name}")
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Class 3 OOP & persistence demo.")
-    parser.add_argument("--demo", action="store_true", help="Run demo in temp directory.")
-    args = parser.parse_args()
-    # Both default and --demo run safely in temp directory so repo stays clean.
-    _ = args
-    run_demo()
+    exported_rows = reader_store.export_csv(csv_file)
+    print(f"Exported {exported_rows} row(s) to {csv_file}")
 
 
 if __name__ == "__main__":
