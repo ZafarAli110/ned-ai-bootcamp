@@ -6,5 +6,4 @@ __pycache__/
 .pytest_cache/
 my_labs/
 sample_data/
-instructor-solutions/
 .DS_Store
