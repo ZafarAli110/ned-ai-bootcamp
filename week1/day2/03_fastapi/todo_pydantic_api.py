@@ -112,9 +112,14 @@ def create_app() -> FastAPI:
         todos.append(todo)
         return todo
 
-    # PUT vs PATCH:
-    # - PUT   = FULL replacement: caller sends the complete todo (`TodoCreate`) and replaces it.
-    # - PATCH = PARTIAL update: caller sends ONLY the fields to change (`TodoUpdate`).
+    # PUT vs PATCH (Live Swagger /docs demo):
+    # 1. POST /todos    -> {"title": "Learn FastAPI", "priority": "high"}
+    # 2. PATCH /todos/1 -> {"status": "done"}
+    #    Only `status` changes; `title` and `priority` stay untouched (partial update).
+    # 3. PUT /todos/1   -> {"status": "done"}
+    #    Rejected with 422 because PUT requires the full object (`title` is required).
+    # 4. PUT /todos/1   -> {"title": "Brand New Task"}
+    #    Replaces the whole todo: `priority` resets to "medium" and `status` resets to "open".
     @application.put("/todos/{todo_id}", response_model=TodoOut)
     def replace_todo(todo_id: int, payload: TodoCreate) -> dict:
         cleaned = payload.title.strip()
