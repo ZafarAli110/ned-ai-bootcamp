@@ -6,7 +6,7 @@ hourly_rate = 2500.0
 total = hours * hourly_rate * 1.15  # 15% buffer
 
 # 1. Everyday string methods (called with a dot on a string)
-clean_title = raw_title.strip()                 # remove leading/trailing spaces
+clean_title = raw_title #raw_title.strip()                 # remove leading/trailing spaces
 lower_title = clean_title.lower()               # lowercase
 upper_title = clean_title.upper()               # UPPERCASE
 fixed_title = clean_title.replace("Login", "Auth")

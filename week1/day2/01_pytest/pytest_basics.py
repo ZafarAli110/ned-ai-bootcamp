@@ -1,6 +1,6 @@
 """Pytest 01 (START HERE): Plain Python functions to practice pytest and debugging.
 
-Colocated inside `01_pytest/` right next to `test_01_pytest_basics.py`.
+Colocated    `01_pytest/` right next to `test_01_pytest_basics.py`.
 
 Run directly:
     python pytest_basics.py               # from inside 01_pytest/
