@@ -60,21 +60,23 @@ def test_create_todo_rejects_blank_whitespace_title_with_422():
 
 
 def test_put_replaces_entire_todo_and_missing_id_returns_404():
+    # Arrange: create a todo and mark it done
     client = TestClient(create_app())
     created = client.post("/todos", json={"title": "Old title", "priority": "low"}).json()
     client.patch(f"/todos/{created['id']}", json={"status": "done"})
 
-    # PUT replaces the entire resource (resets status to "open" with new title & priority)
+    # Act: PUT replaces the entire resource with new title & priority
     replaced = client.put(
         f"/todos/{created['id']}",
         json={"title": "Replaced title", "priority": "high"},
     )
+    missing = client.put("/todos/999", json={"title": "Nope", "priority": "low"})
+
+    # Assert: full replacement resets status to "open", missing ID returns 404
     assert replaced.status_code == 200
     assert replaced.json()["title"] == "Replaced title"
     assert replaced.json()["priority"] == "high"
     assert replaced.json()["status"] == "open"
-
-    missing = client.put("/todos/999", json={"title": "Nope", "priority": "low"})
     assert missing.status_code == 404
 
 
