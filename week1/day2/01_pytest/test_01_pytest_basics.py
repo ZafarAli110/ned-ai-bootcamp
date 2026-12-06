@@ -9,6 +9,9 @@ How pytest works:
 Run this file:
     pytest -v test_01_pytest_basics.py            # from inside 01_pytest/
     pytest -v 01_pytest/test_01_pytest_basics.py  # from inside week1/day2/
+
+Note: `-v` stands for `--verbose` — it prints every test function name with
+PASSED / FAILED on its own line instead of compact dots (`.....`).
 """
 
 import pytest
