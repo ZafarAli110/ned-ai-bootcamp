@@ -224,10 +224,17 @@ Once running, open:
 - Run `which python` (Mac/Linux) or `where python` (Windows) and verify it points inside `.venv`. Then install the missing package (`pip install fastapi`).
 
 ### `Address already in use` (Port `8000` or `8501` busy)
-- Another `uvicorn` or `streamlit` server is still running in another terminal. Stop it with `Ctrl + C`, or choose another port:
-  ```bash
-  uvicorn fastapi_todo_memory_05:app --app-dir test --reload --port 8001
-  ```
+- Another `uvicorn` or `streamlit` server is still running in another terminal. Stop it with `Ctrl + C`, run on another port (`--port 8001`), or run our helper script from inside `week1/day2/`:
+  - **macOS / Linux:**
+    ```bash
+    ./scripts/kill_port.sh        # frees port 8000 (FastAPI)
+    ./scripts/kill_port.sh 8501   # frees port 8501 (Streamlit)
+    ```
+  - **Windows (PowerShell):**
+    ```powershell
+    .\scripts\kill_port.ps1       # frees port 8000 (FastAPI)
+    .\scripts\kill_port.ps1 8501  # frees port 8501 (Streamlit)
+    ```
 
 ### Streamlit shows "Cannot reach FastAPI at `http://127.0.0.1:8000`"
 - FastAPI and Streamlit must run in **two separate terminals** at the same time.
