@@ -18,7 +18,7 @@ def _fresh_client() -> TestClient:
     return TestClient(no_val.app)
 
 
-def test_create_put_done_patch_and_delete():
+def test_create_patch_put_and_delete():
     client = _fresh_client()
 
     # POST: create a todo
@@ -27,17 +27,31 @@ def test_create_put_done_patch_and_delete():
     todo_id = created.json()["id"]
     assert created.json()["status"] == "open"
 
-    # PUT: mark todo done
-    marked = client.put(f"/todos/{todo_id}/done")
-    assert marked.status_code == 200
-    assert marked.json()["status"] == "done"
-
-    # PATCH: partial update (changes priority, keeps title & status)
-    patched = client.patch(f"/todos/{todo_id}", json={"priority": "high"})
+    # PATCH: partial update (send ONLY status -> title & priority stay intact)
+    patched = client.patch(f"/todos/{todo_id}", json={"status": "done"})
     assert patched.status_code == 200
-    assert patched.json()["priority"] == "high"
-    assert patched.json()["title"] == "Practice FastAPI"
     assert patched.json()["status"] == "done"
+    assert patched.json()["title"] == "Practice FastAPI"
+    assert patched.json()["priority"] == "medium"
+
+    # PUT with only one field wipes missing fields to None (proves PUT is a full replacement)
+    partial_put = client.put(f"/todos/{todo_id}", json={"status": "done"})
+    assert partial_put.status_code == 200
+    assert partial_put.json()["title"] is None
+    assert partial_put.json()["priority"] is None
+
+    # PUT with the full dict replaces all fields cleanly
+    full_put = client.put(
+        f"/todos/{todo_id}",
+        json={"title": "Updated FastAPI", "priority": "high", "status": "done"},
+    )
+    assert full_put.status_code == 200
+    assert full_put.json() == {
+        "id": todo_id,
+        "title": "Updated FastAPI",
+        "priority": "high",
+        "status": "done",
+    }
 
     # DELETE: remove todo
     deleted = client.delete(f"/todos/{todo_id}")
@@ -48,6 +62,6 @@ def test_create_put_done_patch_and_delete():
 
 def test_missing_id_returns_error_message():
     client = _fresh_client()
-    assert client.put("/todos/999/done").json() == {"error": "Todo not found"}
+    assert client.put("/todos/999", json={"status": "done"}).json() == {"error": "Todo not found"}
     assert client.patch("/todos/999", json={"priority": "low"}).json() == {"error": "Todo not found"}
     assert client.delete("/todos/999").json() == {"error": "Todo not found"}

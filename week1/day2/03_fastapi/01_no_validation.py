@@ -56,20 +56,26 @@ def create_todo(payload: dict):
     return todo
 
 # PUT vs PATCH:
-# - PUT   = replace the entire resource (or set a fixed state like `/done`).
-#           Calling the same PUT twice produces the exact same result (idempotent).
-# - PATCH = partial update: send ONLY the fields you want to change (e.g. just `priority`),
+# - PUT   = FULL replacement: replaces the entire todo object with what you send.
+#           Try sending ONLY {"status": "done"} to PUT: title & priority get wiped to null!
+#           With PUT you must send the whole dict (title, priority, status).
+# - PATCH = PARTIAL update: send ONLY the fields you want to change (e.g. {"status": "done"}),
 #           and all other fields stay untouched.
 # - DELETE = remove the resource with the given ID.
 
 
-@app.put("/todos/{todo_id}/done")
-def mark_todo_done(todo_id: int):
-    # PUT sets this todo's state to "done" (idempotent: calling it twice has the same effect).
-    for todo in todos:
+@app.put("/todos/{todo_id}")
+def replace_todo(todo_id: int, payload: dict):
+    # PUT replaces the entire todo dict (even if you only meant to change one field).
+    for i, todo in enumerate(todos):
         if todo["id"] == todo_id:
-            todo["status"] = "done"
-            return todo
+            todos[i] = {
+                "id": todo_id,
+                "title": payload.get("title"),
+                "priority": payload.get("priority"),
+                "status": payload.get("status", "open"),
+            }
+            return todos[i]
     return {"error": "Todo not found"}
 
 
