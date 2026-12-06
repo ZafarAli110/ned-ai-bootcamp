@@ -112,9 +112,29 @@ def create_app() -> FastAPI:
         todos.append(todo)
         return todo
 
+    # PUT vs PATCH:
+    # - PUT   = FULL replacement: caller sends the complete todo (`TodoCreate`) and replaces it.
+    # - PATCH = PARTIAL update: caller sends ONLY the fields to change (`TodoUpdate`).
+    @application.put("/todos/{todo_id}", response_model=TodoOut)
+    def replace_todo(todo_id: int, payload: TodoCreate) -> dict:
+        cleaned = payload.title.strip()
+        if not cleaned:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Title cannot be blank whitespace.",
+            )
+        for todo in todos:
+            if todo["id"] == todo_id:
+                todo["title"] = cleaned
+                todo["priority"] = payload.priority
+                todo["status"] = "open"
+                return todo
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
+
     @application.patch("/todos/{todo_id}", response_model=TodoOut)
     def update_todo(todo_id: int, payload: TodoUpdate) -> dict:
         # Pydantic already validated `payload` against `TodoUpdate` before this line runs.
+        # Partial update: only fields provided in `payload` are modified.
         for todo in todos:
             if todo["id"] == todo_id:
                 if payload.status is not None:

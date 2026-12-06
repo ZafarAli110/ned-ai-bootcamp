@@ -25,6 +25,9 @@ Try breaking it with curl:
 
 from fastapi import FastAPI
 
+# This app object is the main point of interaction of the application 
+# with the client browser. The uvicorn server uses this object to listen 
+# to clients request.
 app = FastAPI(title="Todo API (No Validation Yet)")
 
 todos: list[dict] = []
@@ -51,3 +54,41 @@ def create_todo(payload: dict):
     }
     todos.append(todo)
     return todo
+
+# PUT vs PATCH:
+# - PUT   = replace the entire resource (or set a fixed state like `/done`).
+#           Calling the same PUT twice produces the exact same result (idempotent).
+# - PATCH = partial update: send ONLY the fields you want to change (e.g. just `priority`),
+#           and all other fields stay untouched.
+# - DELETE = remove the resource with the given ID.
+
+
+@app.put("/todos/{todo_id}/done")
+def mark_todo_done(todo_id: int):
+    # PUT sets this todo's state to "done" (idempotent: calling it twice has the same effect).
+    for todo in todos:
+        if todo["id"] == todo_id:
+            todo["status"] = "done"
+            return todo
+    return {"error": "Todo not found"}
+
+
+@app.delete("/todos/{todo_id}")
+def delete_todo(todo_id: int):
+    # DELETE removes the matching todo from the list.
+    for i, todo in enumerate(todos):
+        if todo["id"] == todo_id:
+            deleted_todo = todos.pop(i)
+            return deleted_todo
+    return {"error": "Todo not found"}
+
+
+@app.patch("/todos/{todo_id}")
+def update_todo(todo_id: int, payload: dict):
+    # PATCH updates ONLY the fields sent in `payload` (partial update).
+    for todo in todos:
+        if todo["id"] == todo_id:
+            # DANGER: No validation! Any keys/values in payload will be added.
+            todo.update(payload)
+            return todo
+    return {"error": "Todo not found"}
