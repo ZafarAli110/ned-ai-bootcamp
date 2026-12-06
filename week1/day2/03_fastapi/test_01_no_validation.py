@@ -23,7 +23,10 @@ no_val = importlib.import_module("01_no_validation")
 
 
 def _fresh_client() -> TestClient:
+    # `.clear()` is Python's built-in `list` method: empties `no_val.todos` in place (`[]`)
+    # so each test starts clean with no leftover todos from previous tests.
     no_val.todos.clear()
+    # `TestClient` lets pytest call FastAPI routes directly in memory without starting `uvicorn`.
     return TestClient(no_val.app)
 
 
