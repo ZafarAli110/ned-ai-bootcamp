@@ -76,6 +76,9 @@ def mark_todo_done(todo_id: int):
 @app.delete("/todos/{todo_id}")
 def delete_todo(todo_id: int):
     # DELETE removes the matching todo from the list.
+    # `enumerate(todos)` gives BOTH the index `i` (0, 1, 2...) AND the item `todo` at once.
+    # We need `i` here because `todos.pop(i)` removes by index and returns the deleted item.
+    # (Alternative without enumerate: `for todo in todos: todos.remove(todo)`.)
     for i, todo in enumerate(todos):
         if todo["id"] == todo_id:
             deleted_todo = todos.pop(i)
