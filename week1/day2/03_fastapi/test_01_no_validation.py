@@ -1,4 +1,9 @@
-"""Unit tests for 01_no_validation.py (GET, POST, PUT, PATCH, DELETE)."""
+"""Unit tests for 01_no_validation.py (GET, POST, PUT, PATCH, DELETE).
+
+Run:
+    pytest -v test_01_no_validation.py             # from inside 03_fastapi/
+    pytest -v 03_fastapi/test_01_no_validation.py  # from inside week1/day2/
+"""
 
 import importlib
 import sys
@@ -6,10 +11,14 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+# `Path(__file__).resolve().parent` gets the absolute path of this `03_fastapi/` folder.
+# Adding it to `sys.path` lets Python find `01_no_validation.py` even if you run pytest from `week1/day2/`.
 FASTAPI_DIR = Path(__file__).resolve().parent
 if str(FASTAPI_DIR) not in sys.path:
     sys.path.insert(0, str(FASTAPI_DIR))
 
+# Python syntax does not allow `import 01_no_validation` because module names cannot start with a digit.
+# `importlib.import_module(...)` lets us load a module by its string filename instead.
 no_val = importlib.import_module("01_no_validation")
 
 
