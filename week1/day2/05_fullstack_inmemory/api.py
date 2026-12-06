@@ -60,13 +60,17 @@ def create_app() -> FastAPI:
 
     @application.get("/health")
     def health() -> dict[str, str]:
+        # `-> dict[str, str]` is a return type hint: this function returns a dict with string keys and values.
         return {"status": "ok"}
 
     @application.get("/todos", response_model=list[TodoOut])
     def list_todos(status_filter: Status | None = None) -> list[dict]:
+        # `status_filter: Status | None = None` is an optional query parameter (e.g. /todos?status_filter=open).
         if status_filter is None:
             return todos
 
+        # `matching` is just a normal local variable initialized to an empty list `[]`.
+        # `: list[dict]` is a type hint saying this list will store dictionary items.
         matching: list[dict] = []
         for todo in todos:
             if todo["status"] == status_filter:

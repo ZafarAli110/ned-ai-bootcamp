@@ -149,6 +149,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                     (status_filter,),
                 ).fetchall()
 
+        # `result` is a normal local variable (`: list[dict]` is a type hint for a list of dicts).
         # Convert each `sqlite3.Row` into a plain Python `dict` so FastAPI can serialize it to JSON.
         result: list[dict] = []
         for row in rows:

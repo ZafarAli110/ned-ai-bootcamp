@@ -105,7 +105,8 @@ else:
 # ---------------------------------------------------------------------------
 st.subheader("Mark a Task Done (PATCH /todos/{id})")
 
-# Collect only tasks that are not done yet
+# `open_todos` is a normal local variable (`: list[dict]` is a type hint for a list of dicts).
+# Collect only tasks that are not done yet.
 open_todos: list[dict] = []
 for todo in todos:
     if todo["status"] != "done":
