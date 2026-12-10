@@ -10,7 +10,7 @@ Slides live in the separate public repo `/Users/zafar/personal/ned-ai-bootcamp-s
 2. **[PYTHON-FOR-TS-CSHARP-CHEATSHEET.md](./PYTHON-FOR-TS-CSHARP-CHEATSHEET.md)** (10-min instructor prep): Maps every Week 1 Python concept directly from TypeScript & C#/.NET, plus f-string formatting and top 10 student Q&As.
 3. **[INSTRUCTOR-GUIDE.md](./INSTRUCTOR-GUIDE.md)** (classroom playbook): Step-by-step Sat & Sun schedule linking exact slides -> exact numbered files -> exact student labs.
 4. **[day1/](./day1/)** (**Saturday: Classes 1, 2, and 3**): Walk straight down `01_` to `12_` in VS Code (Class 1 = `01`–`04`, Class 2 = `05`–`09`, Class 3 = `10`–`12`), plus Labs 1 to 3.
-5. **[day2/](./day2/)** (**Sunday: Classes 4 and 5**): `class4_ticket_api/` (FastAPI + Pydantic + SQLite + `pytest` + Streamlit), `lab4_fastapi_sqlite_pytest.md`, `CLASS-5-PROJECT-BRIEF.md`, and `starter-repo/`.
+5. **[day2/](./day2/)** (**Sunday: Classes 4 and 5**): `class4_ticket_api/` (FastAPI + Pydantic + SQLite + `pytest` + Streamlit), `lab4_fastapi_sqlite_pytest.md`, `CLASS-5-PROJECT-BRIEF.md`, and `08_class5_starter_repo/`.
 
 ## Directory Map
 ```text
@@ -42,7 +42,7 @@ week1/
     ├── class4_ticket_api/
     ├── lab4_fastapi_sqlite_pytest.md
     ├── CLASS-5-PROJECT-BRIEF.md
-    └── starter-repo/
+    └── 08_class5_starter_repo/
 ```
 
 ## Packages & Installation (Only When Needed)
@@ -84,5 +84,5 @@ python week1/day1/13_oop_and_persistence.py --demo
 ### Run Day 2 Class 4 API Tests & Class 5 Starter Repo (Inside Activated `.venv`)
 ```bash
 pytest -v week1/day2/class4_ticket_api/test_api.py
-pytest -v week1/day2/starter-repo/tests/test_tickets.py
+pytest -v week1/day2/08_class5_starter_repo/tests/test_tickets.py
 ```
