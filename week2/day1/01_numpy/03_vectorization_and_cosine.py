@@ -15,17 +15,23 @@ import numpy as np
 
 def demo_1_vectorized_math() -> None:
     print("=== Demo 1: Vectorized Math (Zero Loops) ===")
+    # "Vectorized" means applying one math operation to EVERY number in an array at once.
+    # Instead of writing `[p / 280.0 for p in prices_pkr]`, NumPy divides the whole array in one step.
     prices_pkr = np.array([49999, 54999, 134999, 249999, 299999])
+    # np.round(arr, decimals) rounds every element in the array at once.
     print("Prices in USD:", np.round(prices_pkr / 280.0, 2))
     print("10% discount: ", np.round(prices_pkr * 0.90, 0))
 
 
 def demo_2_loop_vs_numpy_benchmark() -> None:
     print("=== Demo 2: Python Loop vs NumPy Vectorized (100,000 items) ===")
+    # Why does vectorization matter? Python loops check types one item at a time.
+    # NumPy runs compiled C code across contiguous memory, making bulk math much faster.
     n = 100_000
     py_list = list(range(1, n + 1))
     np_arr = np.arange(1, n + 1, dtype=np.float64)
 
+    # time.perf_counter() is a high-precision stopwatch (in seconds); multiply by 1000 for milliseconds.
     t0 = time.perf_counter()
     py_result = [x * 1.15 + 500 for x in py_list]
     t_loop = (time.perf_counter() - t0) * 1000
@@ -41,41 +47,51 @@ def demo_2_loop_vs_numpy_benchmark() -> None:
 
 def demo_3_vector_basics_2d() -> None:
     print("=== Demo 3: Vector Basics Practical (2D [x, y] Arrows) ===")
+    # A vector is just an ordered list of numbers.
+    # With 2 numbers [x, y], you can picture it as an arrow from (0, 0) to (x, y) on a chart.
     v = np.array([3.0, 4.0])   # x = 3, y = 4
     w = np.array([1.0, 2.0])   # x = 1, y = 2
 
+    # Vector addition: add matching positions (x + x, y + y).
     print("v + w =", v + w, "  ([3+1, 4+2] = [4, 6])")
+    # Scalar multiplication: stretch or shrink the arrow without changing its direction.
     print("2 * v =", 2 * v, "  ([2*3, 2*4] = [6, 8])")
 
+    # np.linalg.norm(v) ("linear algebra norm") computes the arrow's length using Pythagoras:
+    #   length = sqrt(x^2 + y^2) = sqrt(3^2 + 4^2) = sqrt(9 + 16) = 5.0
     length_v = np.linalg.norm(v)
     print(f"Length of [3, 4]: sqrt(3^2 + 4^2) = sqrt(25) = {length_v:.1f}")
 
+    # Unit vector: divide a vector by its own length so it keeps the SAME direction with length = 1.0.
     unit_v = v / length_v
     print(f"Unit vector of [3, 4]: {unit_v} (new length = {np.linalg.norm(unit_v):.1f})")
 
+    # Dot product: multiply matching positions, then add them up -> (3 * 1) + (4 * 2) = 11.0.
+    # It measures how much two vectors point together (overlap), scaled by both lengths.
     dot_vw = np.dot(v, w)
     print(f"Dot product [3, 4] · [1, 2]: (3*1) + (4*2) = {dot_vw:.1f}")
 
 
 def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
     """
-    Measure how similar two numeric vectors are on a 0.0 (different) to 1.0 (identical) scale.
-    - np.dot(a, b): multiplies matching elements and sums them (overlap).
-    - np.linalg.norm(a): computes length sqrt(a0^2 + a1^2 + ...).
-    - Dividing removes raw size differences so we compare direction / proportions.
+    Measure how similar two numeric vectors are on a 0.0 (unrelated) to 1.0 (identical pattern) scale.
+    Real-world uses: "More Like This" recommendations, similar products, and RAG document search.
+    - np.dot(a, b): multiplies matching positions and sums them (overlap).
+    - np.linalg.norm(a): computes arrow length sqrt(a0^2 + a1^2 + ...).
+    - Dividing by (norm(a) * norm(b)) cancels out raw size so we compare pattern/direction only.
     """
     denom = np.linalg.norm(a) * np.linalg.norm(b)
-    if denom == 0:
+    if denom == 0:  # Guard against division-by-zero if either vector is all zeros [0, 0, ...]
         return 0.0
     return float(np.dot(a, b) / denom)
 
 
 def demo_4_cosine_similarity() -> None:
     print("=== Demo 4: Cosine Similarity on Phone Vectors ===")
-    # [ram_gb, battery_k, camera_score]
-    phone_a = np.array([8.0, 5.0, 10.8])   # Redmi Note 13
-    phone_b = np.array([8.0, 5.0, 10.8])   # Infinix Zero 30
-    phone_c = np.array([4.0, 3.2, 1.2])    # iPhone 13
+    # Represent each phone as a 3-number feature vector: [ram_gb, battery_thousands_mah, camera_tens_mp]
+    phone_a = np.array([8.0, 5.0, 10.8])   # Redmi Note 13  (8 GB, 5000 mAh, 108 MP)
+    phone_b = np.array([8.0, 5.0, 10.8])   # Infinix Zero 30 (same spec balance -> 100% match)
+    phone_c = np.array([4.0, 3.2, 1.2])    # iPhone 13      (different spec balance -> lower match)
 
     print(f"Phone A vs Phone B similarity: {cosine_similarity(phone_a, phone_b) * 100:.1f}%")
     print(f"Phone A vs Phone C similarity: {cosine_similarity(phone_a, phone_c) * 100:.1f}%")
