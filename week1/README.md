@@ -2,7 +2,21 @@
 
 Weekend 1 teaching package for the PSEB / NED University AI Engineering Bootcamp (Saturday & Sunday, 9:00 AM to 5:00 PM).
 
-Slides live in the separate public repo `/Users/zafar/personal/ned-ai-bootcamp-slides`.
+## Learning Objectives
+By the end of Week 1, you will be able to:
+- Write clean, readable Python using types, collections, functions, modules, file I/O, and classes (`@dataclass`).
+- Version your work with Git/GitHub and verify behavior with automated `pytest` tests.
+- Build and test a real REST API with FastAPI + Pydantic, persist records safely in SQLite with parameterized queries, and wire a working Streamlit UI on top.
+
+## Where This Learning Applies & What You Can Build
+Every production AI system is still a software application under the hood. With Week 1 alone, you can build:
+- **Internal tools & CLI utilities:** Log analyzers, effort estimators, file/JSON automation scripts.
+- **Backend APIs:** FastAPI microservices with Pydantic schema validation and SQLite persistence.
+- **Interactive web apps:** Rapid Streamlit frontends connected to your own backend APIs (ticket trackers, expense trackers, inventory apps).
+
+## Bigger Picture: AI Engineering & Azure AI-103
+- **Why this comes before AI models:** An LLM or ML model sitting in a notebook is not a product. FastAPI is how you expose AI endpoints, Pydantic is how you enforce structured LLM outputs (Module 5), SQLite/SQL is how you store chat history and telemetry, `pytest` is how you run automated AI evaluations, and Streamlit is how you demo your AI apps.
+- **Azure AI-103 alignment:** The *Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103)* exam tests building, validating, securing, and deploying Python-based AI services and agent backends. Week 1 establishes the exact Python, REST/JSON, validation, testing, and environment-config (`.env`) habits you will use in Modules 5, 6, 7, 8, and 10.
 
 ## Start Here: How Everything Connects
 
