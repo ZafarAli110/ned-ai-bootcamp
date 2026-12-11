@@ -4,6 +4,13 @@ Week 2, Day 1 — Class 2: Data Cleaning Basics with Pandas
 Run ONE focused demo at a time (uncomment the next demo inside main()):
   python week2/day1/03_data_cleaning/01_cleaning_basics.py
 
+QUICK VOCABULARY ("NA" = Not Available):
+- NaN ("Not a Number"), pd.NA, and None are all treated by Pandas as missing/blank cells.
+- isna()   -> "is Not Available?" (find missing cells)
+- notna()  -> has a value (not missing)
+- dropna() -> "drop Not Available" (delete rows with missing cells)
+- fillna() -> "fill Not Available" (replace missing cells with a default)
+
 Further reading: https://pandas.pydata.org/docs/user_guide/missing_data.html
 """
 
