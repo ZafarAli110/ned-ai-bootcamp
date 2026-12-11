@@ -16,6 +16,7 @@ In Lab 3 (lab3_youtube_eda.md), students:
 
 from pathlib import Path
 import matplotlib
+# "Agg" saves charts directly to PNG files without opening desktop popup windows.
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -27,9 +28,11 @@ OUT_DIR = Path(__file__).parent / "outputs"
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv(DATA_PATH)
+    # Derived engagement metric: likes as a percentage of total views.
     df["like_rate_pct"] = (df["likes"] / df["views"] * 100).round(2)
 
     print("=== YouTube Trending Summary by Category ===")
+    # Group rows by category and compute 4 summary metrics per category in one pass.
     summary = (
         df.groupby("category")
         .agg(
@@ -44,11 +47,11 @@ def main() -> None:
     print(summary.to_string())
 
     # Starter chart WITH INTENTIONAL BAD PRACTICE:
-    # Truncated y-axis makes smaller categories look tiny compared to Cricket!
+    # Starting the y-axis at 120,000 instead of 0 exaggerates small differences between categories!
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.bar(summary.index, summary["avg_views"], color="#3b82f6")
     ax.set_ylim(120000, summary["avg_views"].max() * 1.05)  # <-- BAD: truncated y-axis!
-    # Missing title and axis labels!
+    # Missing title and axis labels (Lab 3 Task 1: add set_title, set_xlabel, set_ylabel, and start y at 0)!
     fig.tight_layout()
     bad_path = OUT_DIR / "starter_misleading_bar.png"
     fig.savefig(bad_path, dpi=130)

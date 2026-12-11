@@ -10,6 +10,7 @@ Further reading: https://seaborn.pydata.org/examples/index.html
 
 from pathlib import Path
 import matplotlib
+# "Agg" is a non-interactive backend so Matplotlib saves PNG files cleanly without opening popup windows.
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -21,29 +22,36 @@ OUT_DIR = Path(__file__).parent / "outputs"
 
 def _prep() -> pd.DataFrame:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    # Seaborn theme adds clean gridlines and readable typography automatically.
     sns.set_theme(style="whitegrid")
     return pd.read_csv(DATA_PATH)
 
 
 def demo_1_bar_chart() -> None:
+    # BEST FOR: comparing one numeric metric across distinct categories.
     df = _prep()
+    # as_index=False keeps "category" as a regular column so Seaborn can read x="category".
     cat_avg = df.groupby("category", as_index=False)["views"].mean().sort_values("views", ascending=False)
+    # fig = whole image canvas (width, height in inches); ax = the chart area inside it.
     fig, ax = plt.subplots(figsize=(8, 4.5))
     sns.barplot(data=cat_avg, x="category", y="views", hue="category", legend=False, ax=ax, palette="viridis")
     ax.set_title("1. Bar Chart: Average Views by Category")
     ax.set_xlabel("Category")
     ax.set_ylabel("Average Views")
+    # GOLDEN RULE: always start bar chart y-axes at 0 so bar heights stay honest.
     ax.set_ylim(0, cat_avg["views"].max() * 1.15)
-    fig.tight_layout()
+    fig.tight_layout()  # prevents axis labels from getting clipped at the edges
     out = OUT_DIR / "01_bar_avg_views.png"
-    fig.savefig(out, dpi=130)
-    plt.close(fig)
+    fig.savefig(out, dpi=130)  # dpi = image sharpness (dots per inch)
+    plt.close(fig)             # free memory after saving
     print("Saved:", out.name)
 
 
 def demo_2_scatter_plot() -> None:
+    # BEST FOR: checking relationship & outliers between TWO numeric columns (x vs y).
     df = _prep()
     fig, ax = plt.subplots(figsize=(8, 4.5))
+    # hue="category" colors dots by category; alpha=0.8 adds slight transparency so overlapping dots show.
     sns.scatterplot(data=df, x="views", y="likes", hue="category", alpha=0.8, ax=ax)
     ax.set_title("2. Scatter Plot: Views vs Likes by Category")
     ax.set_xlabel("Views")
@@ -56,9 +64,11 @@ def demo_2_scatter_plot() -> None:
 
 
 def demo_3_line_chart() -> None:
+    # BEST FOR: tracking how a metric changes over an ordered sequence (time, hours, dates).
     df = _prep()
     by_hour = df.groupby("upload_hour", as_index=False)["views"].mean()
     fig, ax = plt.subplots(figsize=(8, 4.5))
+    # marker="o" draws a visible dot at each data point along the line.
     sns.lineplot(data=by_hour, x="upload_hour", y="views", marker="o", linewidth=2.5, ax=ax)
     ax.set_title("3. Line Chart: Average Views by Upload Hour (24h)")
     ax.set_xlabel("Upload Hour of Day")
@@ -72,8 +82,10 @@ def demo_3_line_chart() -> None:
 
 
 def demo_4_histogram() -> None:
+    # BEST FOR: seeing the distribution (shape & spread) of ONE numeric column.
     df = _prep()
     fig, ax = plt.subplots(figsize=(8, 4.5))
+    # bins=12 splits durations into 12 equal-width buckets; kde=True overlays a smooth trend curve.
     sns.histplot(data=df, x="duration_min", bins=12, kde=True, ax=ax, color="#2563eb")
     ax.set_title("4. Histogram: Distribution of Video Duration (Minutes)")
     ax.set_xlabel("Duration (minutes)")
@@ -86,6 +98,7 @@ def demo_4_histogram() -> None:
 
 
 def demo_5_box_plot() -> None:
+    # BEST FOR: comparing median, middle-50% spread (IQR), and outliers across multiple groups at once.
     df = _prep()
     fig, ax = plt.subplots(figsize=(8, 4.5))
     sns.boxplot(data=df, x="category", y="views", hue="category", legend=False, ax=ax, palette="Set2")

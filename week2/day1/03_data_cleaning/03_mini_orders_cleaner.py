@@ -31,21 +31,23 @@ def profile_raw(df: pd.DataFrame) -> None:
 
 
 def starter_clean(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    # Track exact before/after counts in a report dict so we never lose rows silently.
     report = {"raw_rows": len(df)}
     clean = df.copy()
 
-    # Step 1: Remove exact duplicates
+    # Step 1: Remove exact duplicate rows
     before = len(clean)
     clean = clean.drop_duplicates()
     report["duplicates_removed"] = before - len(clean)
 
-    # Step 2: Strip whitespace on category & title-case it
+    # Step 2: Strip whitespace on category & title-case it ("  fast food " -> "Fast Food")
     clean["category"] = clean["category"].str.strip().str.title()
 
-    # Step 3: Parse mixed dates & numeric totals
+    # Step 3: Parse mixed date formats & coerce invalid totals ("N/A") into NaN
     clean["order_date"] = pd.to_datetime(clean["order_date"], format="mixed", dayfirst=True)
     clean["order_total_pkr"] = pd.to_numeric(clean["order_total_pkr"], errors="coerce")
     bad_numeric = int(clean["order_total_pkr"].isna().sum())
+    # Targeted drop: only remove rows missing required order_total_pkr (keep unrated orders!)
     clean = clean.dropna(subset=["order_total_pkr"])
     report["non_numeric_totals_dropped"] = bad_numeric
 

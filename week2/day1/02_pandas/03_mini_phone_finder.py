@@ -2,10 +2,10 @@
 Week 2, Day 1 — Class 1 Mini Application: Interactive Smart Phone Finder CLI
 ========================================================================
 Run interactively:
-  python week2/day1/02_pandas/02_mini_phone_finder.py
+  python week2/day1/02_pandas/03_mini_phone_finder.py
 
 Run quick non-interactive demo:
-  python week2/day1/02_pandas/02_mini_phone_finder.py --demo
+  python week2/day1/02_pandas/03_mini_phone_finder.py --demo
 
 How it works:
 1. Loads phones_raw.csv with Pandas.
@@ -42,33 +42,41 @@ def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def normalize_matrix(matrix: np.ndarray) -> np.ndarray:
-    """Scale each column to 0..1 so big numbers (price) do not drown out RAM."""
-    col_min = matrix.min(axis=0)
-    col_max = matrix.max(axis=0)
+    """
+    Min-max scaling: rescale every column to a 0.0..1.0 range.
+    WHY? Without scaling, price (~250,000 PKR) completely dominates RAM (~8 GB) in cosine similarity.
+    Formula per column: (value - col_min) / (col_max - col_min).
+    """
+    col_min = matrix.min(axis=0)  # minimum down each column
+    col_max = matrix.max(axis=0)  # maximum down each column
+    # Guard against division-by-zero if every row has the same value in a column (col_max == col_min)
     span = np.where(col_max - col_min == 0, 1.0, col_max - col_min)
     return (matrix - col_min) / span
 
 
 def find_similar_phones(df: pd.DataFrame, target_model: str, top_n: int = 3) -> pd.DataFrame:
     """Find top_n phones most similar to target_model using cosine similarity."""
+    # Case-insensitive lookup for the selected phone name
     matches = df[df["model"].str.lower() == target_model.lower()]
     if matches.empty:
         raise ValueError(f"Phone '{target_model}' not found.")
 
     target_idx = matches.index[0]
+    # Convert the 5 numeric spec columns from Pandas DataFrame -> 2D NumPy array
     raw_matrix = df[FEATURE_COLS].to_numpy(dtype=np.float64)
     norm_matrix = normalize_matrix(raw_matrix)
-    target_vec = norm_matrix[target_idx]
+    target_vec = norm_matrix[target_idx]  # The chosen phone's normalized feature vector
 
+    # Score every other phone against the target phone
     scores = []
     for idx in range(len(df)):
         if idx == target_idx:
-            scores.append(-1.0)  # exclude the selected phone itself
+            scores.append(-1.0)  # exclude the selected phone itself from results
         else:
             scores.append(cosine_similarity(target_vec, norm_matrix[idx]))
 
     result = df.copy()
-    result["match_pct"] = (np.array(scores) * 100).round(1)
+    result["match_pct"] = (np.array(scores) * 100).round(1)  # Convert 0..1 score to 0..100%
     return result[result["match_pct"] >= 0].sort_values(by="match_pct", ascending=False).head(top_n)
 
 

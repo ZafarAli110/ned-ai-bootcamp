@@ -12,11 +12,15 @@ def demo_1_domain_rules_and_iqr() -> None:
     print("=== Demo 1: Domain Rules First, Then IQR Outlier Detection ===")
     prices = pd.Series([650, 850, 1100, 1200, 1450, 1600, 1800, 2200, 2750, -450, 999999])
 
-    # Step 1: Domain rule (prices must be positive)
+    # Step 1: Domain rule (business logic check — a food order price can never be negative or 0).
     valid = prices[prices > 0]
     print(f"Dropped {len(prices) - len(valid)} impossible negative price(s).")
 
-    # Step 2: IQR (Q1 = 25th percentile, Q3 = 75th percentile)
+    # Step 2: IQR ("Interquartile Range") catches extreme values automatically:
+    #   Q1 (0.25 quantile) = 25% of prices are below this value
+    #   Q3 (0.75 quantile) = 75% of prices are below this value
+    #   IQR = Q3 - Q1      = the spread of the "middle 50%" of typical orders
+    #   Standard outlier cutoff = Q3 + 1.5 * IQR (anything above this is flagged as extreme)
     q1 = valid.quantile(0.25)
     q3 = valid.quantile(0.75)
     iqr = q3 - q1
@@ -37,7 +41,11 @@ def demo_2_allowed_values_validation() -> None:
         "rating": [4.5, None, 3.0, 9.0],
     })
     allowed_statuses = {"delivered", "cancelled"}
+    # isin(allowed_statuses) returns True for valid values; `~` (NOT) flips True <-> False
+    # so `bad_status` is True ONLY for unexpected values like "unknown_status".
     bad_status = ~df["status"].isin(allowed_statuses)
+    # notna() ensures missing/blank ratings (None/NaN) are NOT flagged as invalid;
+    # `|` means OR, `&` means AND in Pandas boolean masks.
     bad_rating = df["rating"].notna() & ((df["rating"] < 1.0) | (df["rating"] > 5.0))
 
     print("Invalid status rows:", int(bad_status.sum()))

@@ -100,7 +100,11 @@ def demo_3_2d_and_3d_tensors() -> None:
 def demo_4_indexing_and_masking() -> None:
     print("=== Demo 4: Indexing, Slicing & Boolean Filtering ===")
     np_prices = np.array([49999, 54999, 134999, 249999, 299999])
-    specs = np.array([[8, 256, 4000], [12, 256, 5000], [6, 128, 3349]])
+    specs = np.array([
+        [8, 256, 4000], 
+        [12, 256, 5000], 
+        [6, 128, 3349]
+    ])
 
     print("First price:", np_prices[0])
     print("Last two prices:", np_prices[-2:])
