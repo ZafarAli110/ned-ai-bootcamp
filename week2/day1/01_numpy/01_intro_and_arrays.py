@@ -67,50 +67,76 @@ def demo_2_shape_and_dtype() -> None:
     print("np_prices:", np_prices)
     print("shape:", np_prices.shape, "| ndim:", np_prices.ndim, "| dtype:", np_prices.dtype)
 
-    mixed_float = np.array([10, 20.5, 30])                     # Widens to float64 so .5 is not lost
-    mixed_str = np.array([49999, 54999, "299999"])             # Silently turns ALL into strings!
-    fixed_int = np.array([49999, 54999, "299999"], dtype=int)  # Explicit dtype converts safely
-    print("int + float ->", mixed_float, "| dtype:", mixed_float.dtype)
-    print("int + str   ->", mixed_str,   "| dtype:", mixed_str.dtype, "(math would fail!)")
-    print("explicit int->", fixed_int,   "| dtype:", fixed_int.dtype)
+    # mixed_float = np.array([10, 20.5, 30])                     # Widens to float64 so .5 is not lost
+    # mixed_str = np.array([49999, 54999, "299999"])             # Silently turns ALL into strings!
+    # fixed_int = np.array([49999, 54999, "299999"], dtype=int)  # Explicit dtype converts safely
+    # print("int + float ->", mixed_float, "| dtype:", mixed_float.dtype)
+    # print("int + str   ->", mixed_str,   "| dtype:", mixed_str.dtype, "(math would fail!)")
+    # print("explicit int->", fixed_int,   "| dtype:", fixed_int.dtype)
 
 
 def demo_3_2d_and_3d_tensors() -> None:
-    print("=== Demo 3: 2D Matrix (Table) & 3D Tensor (RGB Image) ===")
+    print("=== Demo 3: 1D Vector, 2D Matrix (Table) & 3D Tensor (Stack) ===")
     # WHAT IS A TENSOR?
-    # "Tensor" is simply the AI/ML name for a multi-dimensional array of numbers:
-    #   1D = vector (list) | 2D = matrix (table) | 3D+ = 3D/4D tensor (e.g., images in PyTorch)
-    # 2D shape = (rows, columns) -> 3 phones x 3 specs [RAM, Storage, Battery]
-    specs = np.array([
-        [8,  256, 4000],
-        [12, 256, 5000],
-        [6,  128, 3349],
-    ])
-    print("2D table:\n", specs)
-    print("2D shape (rows, cols):", specs.shape, "| ndim:", specs.ndim)
+    # "Tensor" is simply the AI/ML name for a multi-dimensional array of numbers.
+    # Dimension (ndim) = bracket nesting depth (how many indices you need to reach 1 number):
+    #   1D (`[ ... ]`)       = vector (1 phone's specs)
+    #   2D (`[[ ... ]]`)     = matrix (1 store: table of phones x specs)
+    #   3D (`[[[ ... ]]]`)   = 3D tensor (stack of tables: stores x phones x specs)
 
-    # 3D shape = (height, width, channels) -> 2x2 pixel RGB color image (2*2*3 = 12 numbers)
-    tiny_rgb = np.zeros((2, 2, 3), dtype=int)
-    tiny_rgb[0, 0] = [255, 0, 0]  # Top-left pixel = pure Red
-    tiny_rgb[0, 1] = [0, 255, 0]  # Top-right pixel = pure Green
-    print("\n3D RGB shape:", tiny_rgb.shape, "| ndim:", tiny_rgb.ndim, "| total values:", tiny_rgb.size)
-    print("Top-left pixel RGB:", tiny_rgb[0, 0])
+    # 1D: 1 bracket deep -> shape = (3,) -> 1 phone's [RAM, Storage, Battery]
+    specs_1d = np.array([8, 256, 4000])
+    print("1D vector:", specs_1d, "| shape:", specs_1d.shape, "| ndim:", specs_1d.ndim)
+    print("  1 index -> specs_1d[2] (Battery):", specs_1d[2])
+
+    # 2D: 2 brackets deep -> shape = (3, 3) -> 1 store: 3 phones x 3 specs
+    specs_2d = np.array([          # [ #1: table of phones
+        [8,  256, 4000],           # [ #2: Phone 0
+        [12, 256, 5000],           #       Phone 1
+        [6,  128, 3349],           #       Phone 2
+    ])
+    print("\n2D table:\n", specs_2d)
+    print("  shape:", specs_2d.shape, "| ndim:", specs_2d.ndim)
+    print("  2 indices -> specs_2d[1, 2] (Phone 1 Battery):", specs_2d[1, 2])
+
+    # 3D: 3 brackets deep -> shape = (2, 3, 3) -> 2 stores x 3 phones x 3 specs
+    # (Same idea as a color RGB image: height x width x 3 channels!)
+    specs_3d = np.array([          # [ #1: list of stores
+        [                          # [ #2: Store 0 (2D table)
+            [8,  256, 4000],       # [ #3: Phone 0 (1D row)
+            [12, 256, 5000],
+            [6,  128, 3349],
+        ],
+        [                          # [ #2: Store 1 (2D table)
+            [8,  128, 4500],       # [ #3: Phone 0 (1D row)
+            [16, 512, 5500],
+            [6,  128, 3800],
+        ],
+    ])
+    print("\n3D stack (stores, phones, specs):", specs_3d.shape, "| ndim:", specs_3d.ndim)
+    print("  3 indices -> specs_3d[1, 0, 2] (Store 1, Phone 0 Battery):", specs_3d[1, 0, 2])
 
 
 def demo_4_indexing_and_masking() -> None:
     print("=== Demo 4: Indexing, Slicing & Boolean Filtering ===")
     np_prices = np.array([49999, 54999, 134999, 249999, 299999])
+    # Both row and column indices are 0-based (specs[row, col] == specs[row][col]):
     specs = np.array([
-        [8, 256, 4000], 
-        [12, 256, 5000], 
-        [6, 128, 3349]
+    #   Col 0 (RAM)  Col 1 (Storage)  Col 2 (Battery)
+        [8,          256,             4000],  # Row 0 (1st phone)
+        [12,         256,             5000],  # Row 1 (2nd phone)
+        [6,          128,             3349],  # Row 2 (3rd phone)
     ])
 
-    print("First price:", np_prices[0])
-    print("Last two prices:", np_prices[-2:])
+    print("First price (index 0):", np_prices[0])
+    # Negative slice [-2:] starts 2 items from the end -> last two items
+    print("Last two prices ([-2:]):", np_prices[-2:])
+    # specs[1, 2] -> Row 1 ([12, 256, 5000]), then Col 2 -> 5000
     print("Row 1, Col 2 (2nd phone battery):", specs[1, 2])
-    print("All RAM values (col 0):", specs[:, 0])
+    # `:` means "all rows" -> specs[:, 0] grabs Col 0 (RAM) from every row
+    print("All RAM values (specs[:, 0]):", specs[:, 0])
 
+    # Boolean masking: creates a True/False array, then keeps only the True items
     budget_mask = np_prices < 150000
     print("Boolean mask (< 150k PKR):", budget_mask)
     print("Filtered budget phones:   ", np_prices[budget_mask])
@@ -118,10 +144,10 @@ def demo_4_indexing_and_masking() -> None:
 
 def main() -> None:
     # Uncomment ONE demo at a time so terminal output stays clear:
-    demo_1_list_vs_array()
+    # demo_1_list_vs_array()
     # demo_2_shape_and_dtype()
     # demo_3_2d_and_3d_tensors()
-    # demo_4_indexing_and_masking()
+    demo_4_indexing_and_masking()
 
 
 main()

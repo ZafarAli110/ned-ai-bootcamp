@@ -45,28 +45,43 @@ def demo_3_reshape() -> None:
     # and you need to fold it into a 2D table/image (e.g., 28x28) without changing the values.
     # Rule: rows * cols MUST equal the total number of items (2 * 3 == 6).
     flat = np.arange(6)        # [0, 1, 2, 3, 4, 5] -> 6 items in 1D
-    grid = flat.reshape(2, 3)  # Fold into 2 rows x 3 columns
+    grid = flat.reshape(2, 3)  # Fold into 2 rows x 3 columns:
+                               #   [[0, 1, 2],   <- Row 0
+                               #    [3, 4, 5]]   <- Row 1
     print("1D flat:", flat)
     print("Reshaped to (2, 3):\n", grid)
 
 
 def demo_4_stats_and_axis() -> None:
     print("=== Demo 4: mean, median, std & axis=0 vs axis=1 ===")
-    # Rows = 3 students, Cols = [Quiz 1, Quiz 2, Lab 1]
+    # Shape is (3, 3) -> (rows, cols):
+    #   axis=0 is the ROW axis (index 0 of shape) -> moves DOWN each column
+    #   axis=1 is the COL axis (index 1 of shape) -> moves ACROSS each row
+    # Rule: whichever axis you pass gets COLLAPSED (averaged away)!
     scores = np.array([
-        [80, 90, 85],  # Student 1
-        [70, 75, 80],  # Student 2
-        [95, 92, 98],  # Student 3
+    #   English  Math  Science
+        [80,     90,   85],  # Row 0: Student 1
+        [70,     75,   80],  # Row 1: Student 2
+        [95,     92,   98],  # Row 2: Student 3
     ])
-    # mean   = average (sum / count)
-    # median = middle value when sorted (less affected by extreme outliers)
+    # mean   = average of all 9 numbers (765 / 9 = 85.0)
+    # median = middle value when all 9 numbers are sorted ([70,75,80,80, 85, 90,92,95,98] -> 85.0)
     # std    = standard deviation (how spread out the numbers are from the average)
     print("Overall mean:", round(float(scores.mean()), 1), "| median:", float(np.median(scores)), "| std:", round(float(scores.std()), 1))
 
-    # axis=0 -> collapse DOWN each column (1 result per column -> per-assignment average)
-    print("Per-assignment average (axis=0, down columns):", scores.mean(axis=0).round(1))
-    # axis=1 -> collapse ACROSS each row (1 result per row -> per-student average)
-    print("Per-student average    (axis=1, across rows): ", scores.mean(axis=1).round(1))
+    # axis=0 collapses ROWS (goes vertically down each column -> 1 average per subject):
+    #   English: (80 + 70 + 95) / 3 = 81.7
+    #   Math:    (90 + 75 + 92) / 3 = 85.7
+    #   Science: (85 + 80 + 98) / 3 = 87.7
+    #   Result:  [81.7, 85.7, 87.7]
+    print("Per-subject average (axis=0, down columns):", scores.mean(axis=0).round(1))
+
+    # axis=1 collapses COLUMNS (goes horizontally across each row -> 1 average per student):
+    #   Student 1: (80 + 90 + 85) / 3 = 85.0
+    #   Student 2: (70 + 75 + 80) / 3 = 75.0
+    #   Student 3: (95 + 92 + 98) / 3 = 95.0
+    #   Result:    [85.0, 75.0, 95.0]
+    print("Per-student average (axis=1, across rows): ", scores.mean(axis=1).round(1))
 
 
 def demo_5_argmax_and_where() -> None:
@@ -90,10 +105,10 @@ def demo_5_argmax_and_where() -> None:
 def main() -> None:
     # Uncomment ONE demo at a time during class so terminal output stays clear:
     demo_1_zeros_and_ones()
-    demo_2_arange_and_linspace()
-    demo_3_reshape()
-    demo_4_stats_and_axis()
-    demo_5_argmax_and_where()
+    # demo_2_arange_and_linspace()
+    # demo_3_reshape()
+    # demo_4_stats_and_axis()
+    # demo_5_argmax_and_where()
 
 
 main()

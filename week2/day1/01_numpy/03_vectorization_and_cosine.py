@@ -19,29 +19,38 @@ def demo_1_vectorized_math() -> None:
     # Instead of writing `[p / 280.0 for p in prices_pkr]`, NumPy divides the whole array in one step.
     prices_pkr = np.array([49999, 54999, 134999, 249999, 299999])
     # np.round(arr, decimals) rounds every element in the array at once.
+    print("Prices in PKR:", prices_pkr)
     print("Prices in USD:", np.round(prices_pkr / 280.0, 2))
-    print("10% discount: ", np.round(prices_pkr * 0.90, 0))
+    discount = prices_pkr * 0.10        # 10% of each price
+    final_price = prices_pkr - discount # price after subtracting 10%
+    print("10% discount: ", np.round(discount, 0))
+    print("Final price:  ", np.round(final_price, 0))
 
 
 def demo_2_loop_vs_numpy_benchmark() -> None:
     print("=== Demo 2: Python Loop vs NumPy Vectorized (100,000 items) ===")
     # Why does vectorization matter? Python loops check types one item at a time.
     # NumPy runs compiled C code across contiguous memory, making bulk math much faster.
+    # Task: add a flat PKR 500 delivery fee to 100,000 order prices.
     n = 100_000
-    py_list = list(range(1, n + 1))
-    np_arr = np.arange(1, n + 1, dtype=np.float64)
+    py_prices = list(range(1, n + 1))
+    np_prices = np.arange(1, n + 1, dtype=np.float64)
 
-    # time.perf_counter() is a high-precision stopwatch (in seconds); multiply by 1000 for milliseconds.
+    # 1. Plain Python for-loop: add 500 to each price one by one
+    # time.perf_counter() is a stopwatch (in seconds); multiply by 1000 for milliseconds.
     t0 = time.perf_counter()
-    py_result = [x * 1.15 + 500 for x in py_list]
+    py_result = []
+    for price in py_prices:
+        py_result.append(price + 500)
     t_loop = (time.perf_counter() - t0) * 1000
 
+    # 2. NumPy vectorized: add 500 to all 100,000 prices in one line
     t0 = time.perf_counter()
-    np_result = np_arr * 1.15 + 500
+    np_result = np_prices + 500
     t_vec = (time.perf_counter() - t0) * 1000
 
-    print(f"Python loop:      {t_loop:.2f} ms (first={py_result[0]:.1f})")
-    print(f"NumPy vectorized: {t_vec:.2f} ms (first={np_result[0]:.1f})")
+    print(f"Python loop:      {t_loop:.2f} ms (first={py_result[0]:.0f})")
+    print(f"NumPy vectorized: {t_vec:.2f} ms (first={np_result[0]:.0f})")
     print(f"Speedup:          ~{t_loop / max(t_vec, 0.001):.1f}x faster")
 
 
@@ -99,8 +108,8 @@ def demo_4_cosine_similarity() -> None:
 
 def main() -> None:
     # Uncomment ONE demo at a time during class so terminal output stays clear:
-    demo_1_vectorized_math()
-    # demo_2_loop_vs_numpy_benchmark()
+    # demo_1_vectorized_math()
+    demo_2_loop_vs_numpy_benchmark()
     # demo_3_vector_basics_2d()
     # demo_4_cosine_similarity()
 

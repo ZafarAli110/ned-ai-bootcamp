@@ -19,10 +19,18 @@ import pandas as pd
 
 def demo_1_series() -> None:
     print("=== Demo 1: pd.Series (One Labeled Column) ===")
-    # A Series is a 1D column with automatic row labels (0, 1, 2, 3) and an optional column name.
-    # Think of it like ONE column from an Excel sheet, with built-in math methods (.mean(), .max()).
-    prices = pd.Series([49999, 54999, 134999, 249999], name="price_pkr")
+    # A Series is a 1D column with TWO kinds of labels a plain NumPy array does not have:
+    #   1. Row labels (`index=`): defaults to 0, 1, 2, 3, OR custom labels like phone names!
+    #   2. Column label (`name=`): shown at the bottom (`Name: price_pkr`), becomes the header in a DataFrame.
+    # Think of it like ONE Excel column (or a dict) with built-in math methods (.mean(), .max()).
+    prices = pd.Series(
+        [49999, 54999, 134999, 249999],
+        index=["Samsung A15", "Redmi Note 13", "Samsung A55", "Samsung S24"],
+        name="price_pkr",
+    )
     print(prices)
+    # Because rows are labeled, you can look up a value by its label (just like a Python dict):
+    print("\nLookup by label -> prices['Redmi Note 13']:", prices["Redmi Note 13"])
     print(f"dtype: {prices.dtype} | mean: PKR {prices.mean():,.0f} | max: PKR {prices.max():,}")
 
 
