@@ -43,15 +43,22 @@ def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
 
 def normalize_matrix(matrix: np.ndarray) -> np.ndarray:
     """
-    Min-max scaling: rescale every column to a 0.0..1.0 range.
-    WHY? Without scaling, price (~250,000 PKR) completely dominates RAM (~8 GB) in cosine similarity.
-    Formula per column: (value - col_min) / (col_max - col_min).
+    Min-max scaling: put every column onto the exact same 0.0 to 1.0 ruler (0% to 100%).
+    WHY? Without scaling, price (~250,000 PKR) completely drowns out RAM (~8 GB) in cosine similarity.
+
+    Simple example on 3 prices [50, 100, 150]:
+      col_min = 50, col_max = 150, span = 150 - 50 = 100
+      Formula: (value - col_min) / span
+        50  -> (50  - 50) / 100 = 0.0 (cheapest -> 0%)
+        100 -> (100 - 50) / 100 = 0.5 (middle   -> 50%)
+        150 -> (150 - 50) / 100 = 1.0 (highest  -> 100%)
     """
-    col_min = matrix.min(axis=0)  # minimum down each column
-    col_max = matrix.max(axis=0)  # maximum down each column
-    # Guard against division-by-zero if every row has the same value in a column (col_max == col_min)
-    span = np.where(col_max - col_min == 0, 1.0, col_max - col_min)
-    return (matrix - col_min) / span
+    col_min = matrix.min(axis=0)  # smallest value down each column
+    col_max = matrix.max(axis=0)  # largest value down each column
+    raw_span = col_max - col_min  # width of each column's range (max - min)
+    # Guard against 0/0 if every phone has the exact same value in a column (replace 0 span with 1.0)
+    safe_span = np.where(raw_span == 0, 1.0, raw_span)
+    return (matrix - col_min) / safe_span
 
 
 def find_similar_phones(df: pd.DataFrame, target_model: str, top_n: int = 3) -> pd.DataFrame:

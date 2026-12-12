@@ -17,24 +17,32 @@ st.set_page_config(page_title="YouTube Trending EDA", layout="wide")
 st.title("YouTube Trending Videos EDA")
 st.caption("Mini Application: Upload a YouTube CSV, compare honest vs truncated axes, and inspect 3 chart types live.")
 
-uploaded = st.file_uploader("Upload YouTube CSV (e.g., 04_eda_and_visualization/data/youtube_trending.csv)", type=["csv"])
-if uploaded is None:
+# File uploader returns None until the user picks a CSV; st.stop() pauses rendering until then.
+uploaded_file = st.file_uploader(
+    "Upload YouTube CSV (e.g., 04_eda_and_visualization/data/youtube_trending.csv)",
+    type=["csv"],
+)
+if uploaded_file is None:
     st.info("Upload `youtube_trending.csv` above to run EDA summaries and render charts.")
     st.stop()
 
+# Show a collapsible live progress box while loading the CSV and computing derived columns
 with st.status("Loading dataset & computing EDA summaries...", expanded=True) as status:
     st.write("Parsing CSV and calculating engagement metrics...")
-    time.sleep(0.3)
-    df = pd.read_csv(uploaded)
-    df["like_rate_pct"] = (df["likes"] / df["views"] * 100).round(2)
-    status.update(label=f"Loaded {len(df)} videos!", state="complete", expanded=False)
+    time.sleep(0.3)  # Brief pause for live classroom demo visibility
+    videos_df = pd.read_csv(uploaded_file)
+    # Derived engagement metric: what percentage of viewers liked each video?
+    videos_df["like_rate_pct"] = (videos_df["likes"] / videos_df["views"] * 100).round(2)
+    status.update(label=f"Loaded {len(videos_df)} videos!", state="complete", expanded=False)
 
-honest_axis = st.toggle("Start Bar Chart Y-Axis at 0 (Honest Scale)", value=False)
-if not honest_axis:
+# Interactive switch so students can compare a misleading truncated axis vs an honest 0-based axis
+use_honest_axis = st.toggle("Start Bar Chart Y-Axis at 0 (Honest Scale)", value=False)
+if not use_honest_axis:
     st.warning("Truncated Y-Axis Active! Notice how Education looks tiny compared to Cricket when the axis starts at 120,000.")
 
-summary = (
-    df.groupby("category", as_index=False)
+# Group videos by category and calculate 4 summary metrics per category
+category_summary = (
+    videos_df.groupby("category", as_index=False)
     .agg(
         videos=("video_id", "count"),
         avg_views=("views", "mean"),
@@ -46,7 +54,8 @@ summary = (
 )
 
 st.subheader("Category Summary Table")
-summary_display = summary.rename(columns={
+# Rename internal snake_case column names to clean human-readable headers for display
+display_summary = category_summary.rename(columns={
     "category": "Category",
     "videos": "Videos",
     "avg_views": "Average Views",
@@ -54,7 +63,7 @@ summary_display = summary.rename(columns={
     "avg_like_rate": "Avg Like Rate",
 })
 st.dataframe(
-    summary_display,
+    display_summary,
     use_container_width=True,
     hide_index=True,
     column_config={
@@ -65,29 +74,41 @@ st.dataframe(
     },
 )
 
+# Split the page into 3 equal side-by-side columns (one chart per column)
 sns.set_theme(style="whitegrid")
-col1, col2, col3 = st.columns(3)
+bar_col, scatter_col, line_col = st.columns(3)
 
-with col1:
+with bar_col:
     st.markdown("**1. Bar Chart: Avg Views by Category**")
     fig, ax = plt.subplots(figsize=(5.5, 4))
-    sns.barplot(data=summary, x="category", y="avg_views", hue="category", legend=False, ax=ax, palette="viridis")
+    sns.barplot(
+        data=category_summary,
+        x="category",
+        y="avg_views",
+        hue="category",
+        legend=False,
+        ax=ax,
+        palette="viridis",
+    )
     ax.set_title("Average Views by Category")
     ax.set_xlabel("Category")
     ax.set_ylabel("Avg Views")
-    ax.tick_params(axis="x", rotation=30)
-    if honest_axis:
-        ax.set_ylim(0, summary["avg_views"].max() * 1.15)
-    else:
-        ax.set_ylim(120000, summary["avg_views"].max() * 1.05)
-    fig.tight_layout()
-    st.pyplot(fig)
-    plt.close(fig)
+    ax.tick_params(axis="x", rotation=30)  # Tilt x-axis category names so they don't overlap
 
-with col2:
+    max_avg_views = category_summary["avg_views"].max()
+    if use_honest_axis:
+        ax.set_ylim(0, max_avg_views * 1.15)          # Honest: starts at 0
+    else:
+        ax.set_ylim(120_000, max_avg_views * 1.05)    # Misleading: truncated at 120,000
+
+    fig.tight_layout()
+    st.pyplot(fig)   # Render Matplotlib figure inside Streamlit
+    plt.close(fig)   # Free memory after rendering
+
+with scatter_col:
     st.markdown("**2. Scatter Plot: Views vs Likes**")
     fig, ax = plt.subplots(figsize=(5.5, 4))
-    sns.scatterplot(data=df, x="views", y="likes", hue="category", alpha=0.8, ax=ax)
+    sns.scatterplot(data=videos_df, x="views", y="likes", hue="category", alpha=0.8, ax=ax)
     ax.set_title("Views vs Likes")
     ax.set_xlabel("Views")
     ax.set_ylabel("Likes")
@@ -95,15 +116,15 @@ with col2:
     st.pyplot(fig)
     plt.close(fig)
 
-with col3:
+with line_col:
     st.markdown("**3. Line Chart: Avg Views by Upload Hour**")
-    by_hour = df.groupby("upload_hour", as_index=False)["views"].mean()
+    avg_views_by_hour = videos_df.groupby("upload_hour", as_index=False)["views"].mean()
     fig, ax = plt.subplots(figsize=(5.5, 4))
-    sns.lineplot(data=by_hour, x="upload_hour", y="views", marker="o", linewidth=2.5, ax=ax)
+    sns.lineplot(data=avg_views_by_hour, x="upload_hour", y="views", marker="o", linewidth=2.5, ax=ax)
     ax.set_title("Avg Views by Upload Hour (24h)")
     ax.set_xlabel("Upload Hour")
     ax.set_ylabel("Avg Views")
-    ax.set_ylim(0, by_hour["views"].max() * 1.15)
+    ax.set_ylim(0, avg_views_by_hour["views"].max() * 1.15)
     fig.tight_layout()
     st.pyplot(fig)
     plt.close(fig)

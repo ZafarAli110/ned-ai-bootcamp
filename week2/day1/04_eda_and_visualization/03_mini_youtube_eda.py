@@ -22,19 +22,19 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 DATA_PATH = Path(__file__).parent / "data" / "youtube_trending.csv"
-OUT_DIR = Path(__file__).parent / "outputs"
+OUTPUT_DIR = Path(__file__).parent / "outputs"
 
 
 def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    df = pd.read_csv(DATA_PATH)
-    # Derived engagement metric: likes as a percentage of total views.
-    df["like_rate_pct"] = (df["likes"] / df["views"] * 100).round(2)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    videos_df = pd.read_csv(DATA_PATH)
+    # Derived engagement metric: what percentage of viewers liked the video?
+    videos_df["like_rate_pct"] = (videos_df["likes"] / videos_df["views"] * 100).round(2)
 
     print("=== YouTube Trending Summary by Category ===")
     # Group rows by category and compute 4 summary metrics per category in one pass.
-    summary = (
-        df.groupby("category")
+    category_summary = (
+        videos_df.groupby("category")
         .agg(
             videos=("video_id", "count"),
             avg_views=("views", "mean"),
@@ -44,20 +44,24 @@ def main() -> None:
         .sort_values("avg_views", ascending=False)
         .round(1)
     )
-    print(summary.to_string())
+    print("\nCategory engagement summary:\n" + category_summary.to_string())
 
     # Starter chart WITH INTENTIONAL BAD PRACTICE:
     # Starting the y-axis at 120,000 instead of 0 exaggerates small differences between categories!
     fig, ax = plt.subplots(figsize=(7, 4))
-    ax.bar(summary.index, summary["avg_views"], color="#3b82f6")
-    ax.set_ylim(120000, summary["avg_views"].max() * 1.05)  # <-- BAD: truncated y-axis!
+    ax.bar(category_summary.index, category_summary["avg_views"], color="#3b82f6")
+
+    truncated_y_min = 120_000                                    # <-- BAD: should start at 0!
+    y_max = category_summary["avg_views"].max() * 1.05           # 5% headroom above tallest bar
+    ax.set_ylim(truncated_y_min, y_max)
     # Missing title and axis labels (Lab 3 Task 1: add set_title, set_xlabel, set_ylabel, and start y at 0)!
+
     fig.tight_layout()
-    bad_path = OUT_DIR / "starter_misleading_bar.png"
-    fig.savefig(bad_path, dpi=130)
+    misleading_chart_path = OUTPUT_DIR / "starter_misleading_bar.png"
+    fig.savefig(misleading_chart_path, dpi=130)
     plt.close(fig)
 
-    print(f"\nSaved starter (misleading) chart to: {bad_path}")
+    print(f"\nSaved starter (misleading) chart to: {misleading_chart_path}")
     print("Lab 3 Goal: Fix the truncated y-axis & labels, add 2 more chart types, and write 3 findings.")
 
 
