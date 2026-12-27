@@ -1,4 +1,4 @@
-# Class 5 Project Brief · Deep Learning Prediction Demo
+# Assignment 4 Project Brief: Deep Learning Prediction Studio
 
 ## Project goal
 
@@ -23,7 +23,7 @@ The goal is to demonstrate the complete workflow, from data and baseline through
 8. **Held-out evaluation:** after choices are fixed, evaluate the test set once. Report suitable metrics and inspect representative errors, including class-wise results for classification.
 9. **Inference:** create a reusable function that loads the saved checkpoint, applies the same required preprocessing and returns predictions.
 10. **Streamlit app:** let a user upload or select an input and display the prediction in a simple interface.
-11. **Documentation:** write setup/run instructions, example predictions, evaluation results, limitations and compute requirements in the README.
+11. **Documentation:** write setup/run instructions, example predictions, evaluation results, limitations and compute requirements in the README. Also explain your architecture, metrics and known failure cases there.
 
 ## Suggested project structure
 
@@ -37,22 +37,6 @@ project/
 └── README.md             # setup, results, examples and limitations
 ```
 
-## 150-minute TA sprint
-
-| Time | Activity |
-|---|---|
-| 2:00 PM – 2:15 PM | Confirm task, dataset, licence, labels, split and acceptance criteria |
-| 2:15 PM – 2:35 PM | Calculate baseline and inspect one batch/input shape |
-| 2:35 PM – 3:00 PM | Train or load the model; inspect training and validation metrics |
-| 3:00 PM – 3:15 PM | Afternoon break |
-| 3:15 PM – 3:40 PM | Save/restore the best checkpoint and verify inference |
-| 3:40 PM – 4:05 PM | Build the Streamlit input and prediction interface |
-| 4:05 PM – 4:25 PM | Held-out evaluation, class-wise metrics and representative errors |
-| 4:25 PM – 4:45 PM | Complete README, limitations and run instructions |
-| 4:45 PM – 5:00 PM | Team demos and explanation |
-
-The TA helps debug tensor shapes, device mismatches, data loading and training loops. The TA asks students to interpret metrics and errors, but does not write the complete model for them.
-
 ## Acceptance criteria
 
 - [ ] Task, dataset, labels, source and licence/terms are documented.
@@ -65,7 +49,7 @@ The TA helps debug tensor shapes, device mismatches, data loading and training l
 - [ ] A reusable inference function loads the checkpoint and applies the required preprocessing.
 - [ ] Streamlit accepts or selects an input and displays the prediction.
 - [ ] README includes environment setup, run instructions, examples and limitations.
-- [ ] The team can explain architecture, metrics, compute and known failure cases.
+- [ ] README explains the architecture, metrics, compute requirements and known failure cases.
 
 ## Suggested rubric (100%)
 
@@ -76,7 +60,7 @@ The TA helps debug tensor shapes, device mismatches, data loading and training l
 | Evaluation and error analysis | 20% |
 | App integration/usability | 15% |
 | Reproducibility/documentation | 10% |
-| Explanation/demo | 15% |
+| Written explanation in README (architecture, metrics, failure cases) | 15% |
 
 ## Optional stretch work
 
