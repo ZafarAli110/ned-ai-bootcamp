@@ -34,6 +34,8 @@ python -m streamlit run week4/day2/01_transformers_and_inference/web/app.py
 
 Keep **Pretrained Pythia-14M** selected, compare both prompts, and try the [short lab](lab4_attention_and_inference.md).
 
+Try [Transformer Explorer](../../../playground/transformer-explorer/README.md) offline. Compare attention heads, inspect individual gradients and train a tiny model.
+
 ## Optional Bonus (Not Required for Class 4)
 
 Curious how attention math and training from scratch work under the hood? Explore [`bonus/`](bonus/) (`01_embedding_math.py` through `05_pretrained_inference.py`), `web/train_transformer.py`, and the [app/API guide](web/README.md).

@@ -31,6 +31,7 @@ The approved detailed checklist is in [DAILY-PLAN.md](DAILY-PLAN.md). Module 4 h
 - `day2/01_transformers_and_inference/`: tokenization, next-token prediction, embeddings, attention, pretrained inference, and [lab4_attention_and_inference.md](day2/01_transformers_and_inference/lab4_attention_and_inference.md). The autocomplete UI is a learning demonstration for Class 4, not a required Class 5 project component.
 - `day2/02_prediction_studio_starter/`: Class 5 Streamlit image-prediction starter using the Chapter 3 checkpoint (includes 5 test PNGs in `sample_images/`).
 - [ASSIGNMENT.md](ASSIGNMENT.md): simple Week 4 take-home assignment (Track A: extend Prediction Studio; Track B: optional Pythia-14M or custom 3-class image app).
+- [Transformer Explorer](../playground/transformer-explorer/README.md) · Follow a ticket through attention, backpropagation and an optimizer update.
 - `../playground/dl/index.html`: offline interactive Deep Learning Playground (Neuron & Activations, Backpropagation & Optimizers, CNN Filter & Pooling, and Self-Attention & Sampling).
 
 Each chapter includes a README, runnable lessons and a practical exercise. Read the chapter README before running its scripts; it explains the purpose, command and expected result.

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      try {
+        var saved = localStorage.getItem("ned-nn-explorer-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (_) {}
+    </script>
+    <title>NN Explorer · Neural Network Playground</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <a class="back-link" href="../dl/index.html" title="Back to Deep Learning Playground">
+            &larr; DL Lab
+          </a>
+          <div class="brand">
+            <span class="logo" aria-hidden="true">NN</span>
+            <span class="brand-name">NN Explorer</span>
+          </div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Workspace mode">
+          <button
+            type="button"
+            id="mode-train-btn"
+            class="mode-tab"
+            role="tab"
+            aria-selected="false"
+            data-mode="train"
+          >
+            Train
+          </button>
+          <button
+            type="button"
+            id="mode-test-btn"
+            class="mode-tab active"
+            role="tab"
+            aria-selected="true"
+            data-mode="test"
+          >
+            Test
+          </button>
+        </div>
+
+        <div class="header-controls">
+          <label class="sr-only" for="dataset-select">Dataset</label>
+          <select id="dataset-select" class="select-control" aria-label="Choose dataset">
+            <option value="study-marks">Study + Sleep -&gt; Marks</option>
+            <option value="mnist-digits">Digits - MNIST (800/200)</option>
+          </select>
+
+          <button
+            type="button"
+            id="theme-toggle"
+            class="icon-btn"
+            aria-label="Toggle light or dark theme"
+          >
+            <span class="theme-label-dark" aria-hidden="true">Light</span>
+            <span class="theme-label-light" aria-hidden="true">Dark</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="config-bar" aria-label="Model configuration">
+        <div class="config-group">
+          <label class="config-label" for="activation-select">Activation</label>
+          <select id="activation-select" class="select-control compact">
+            <option value="sigmoid">Sigmoid</option>
+            <option value="relu">ReLU</option>
+          </select>
+        </div>
+
+        <div class="config-group">
+          <span class="config-label">Layers</span>
+          <div class="stepper" role="group" aria-label="Hidden layer count">
+            <button type="button" id="layers-dec" class="step-btn" aria-label="Remove hidden layer">&minus;</button>
+            <span id="layers-count" class="step-val">1</span>
+            <button type="button" id="layers-inc" class="step-btn" aria-label="Add hidden layer">+</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <button type="button" id="btn-reset" class="btn compact">Reset</button>
+          <button type="button" id="btn-pretrained" class="btn compact primary">Pre-trained</button>
+        </div>
+
+        <span id="param-badge" class="param-readout">17 params</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Column: Input Panel -->
+      <section class="panel input-panel" aria-labelledby="input-panel-title">
+        <div class="panel-head">
+          <h1 id="input-panel-title" class="panel-title">Input</h1>
+          <span id="input-tag" class="mini-tag">Interactive</span>
+        </div>
+
+        <!-- Study + Sleep 2D Surface -->
+        <div id="study-input-view" class="input-view">
+          <div class="surface-box">
+            <div class="surface-frame">
+              <canvas
+                id="surface-canvas"
+                width="260"
+                height="220"
+                aria-label="Predicted marks across Study hours and Sleep hours. Click or drag to test."
+              ></canvas>
+              <span class="axis-y">&uarr; Sleep (3&ndash;10 h)</span>
+              <span class="axis-x">Study (0&ndash;10 h) &rarr;</span>
+            </div>
+            <div class="marks-scale">
+              <span>0</span>
+              <span class="marks-gradient" aria-hidden="true"></span>
+              <span>100 marks</span>
+            </div>
+          </div>
+
+          <div id="train-sample-banner" class="sample-banner" hidden>
+            <span id="train-sample-label" class="sample-label">Training example</span>
+            <span id="train-sample-value" class="sample-value">--</span>
+          </div>
+
+          <div id="sliders-container" class="sliders-container"></div>
+        </div>
+
+        <!-- MNIST 28x28 Drawing Pad / Training Digit Viewer -->
+        <div id="mnist-input-view" class="input-view" hidden>
+          <div class="draw-header">
+            <span id="mnist-view-label" class="draw-caption">Draw a digit (0&ndash;9)</span>
+            <button type="button" id="btn-clear-pad" class="btn compact">Clear</button>
+          </div>
+          <div class="draw-frame">
+            <canvas
+              id="draw-canvas"
+              width="224"
+              height="224"
+              aria-label="Drawing pad for a handwritten digit from 0 to 9"
+            ></canvas>
+            <div class="draw-crosshair" aria-hidden="true"></div>
+          </div>
+          <div id="mnist-true-label" class="mnist-true-label" hidden>Label 0</div>
+          <p class="draw-tip" id="draw-tip">Drag with mouse or finger to draw, or click a test image on the right.</p>
+        </div>
+
+        <p id="source-note" class="source-note">Illustrative synthetic data · 800 train / 200 test</p>
+      </section>
+
+      <!-- Center Column: Network Graph -->
+      <section class="panel graph-panel" aria-label="Neural network diagram">
+        <div id="layer-controls-bar" class="layer-controls-bar"></div>
+
+        <div class="graph-scroll">
+          <div id="graph-stage" class="graph-stage">
+            <svg id="nn-svg" class="nn-svg" role="img" aria-label="Interactive neural network graph"></svg>
+            <div id="tiles-layer" class="tiles-layer" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="graph-toolbar">
+          <div class="segmented-view" role="group" aria-label="Edge display mode">
+            <button type="button" id="view-weights-btn" class="seg-btn active" data-view="weights">
+              Weights
+            </button>
+            <button type="button" id="view-signals-btn" class="seg-btn" data-view="signals">
+              Signals
+            </button>
+          </div>
+
+          <div class="toolbar-toggles">
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggle-weights" />
+              <span>Numbers</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggle-biases" />
+              <span>Biases</span>
+            </label>
+          </div>
+
+          <div class="toolbar-legend">
+            <span class="legend-item"><span class="swatch pos"></span>+</span>
+            <span class="legend-item"><span class="swatch neg"></span>&minus;</span>
+            <span class="legend-item"><span class="swatch act"></span>0&ndash;1</span>
+          </div>
+        </div>
+        <p class="graph-hint">Hover to trace connections · Click any neuron for step-by-step math</p>
+      </section>
+
+      <!-- Right Column: Test / Train Sidebar -->
+      <aside class="panel side-panel" aria-label="Evaluation and training controls">
+        <!-- TEST SIDEBAR -->
+        <div id="sidebar-test" class="sidebar-view">
+          <div class="panel-head">
+            <h2 class="panel-title" id="test-panel-title">Test samples</h2>
+            <span id="test-count-badge" class="mini-tag">200</span>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label" id="test-metric-label">Test MAE</div>
+            <div class="metric-big" id="test-metric-value">--</div>
+            <div class="metric-sub" id="test-baseline-label">Baseline: --</div>
+          </div>
+
+          <div id="test-filters" class="filter-pills" role="group" aria-label="Filter test items"></div>
+
+          <div id="test-list" class="test-list" role="listbox" aria-label="Test students"></div>
+          <div id="test-image-grid" class="test-image-grid" role="listbox" aria-label="MNIST test images" hidden></div>
+        </div>
+
+        <!-- TRAIN SIDEBAR -->
+        <div id="sidebar-train" class="sidebar-view" hidden>
+          <div class="panel-head">
+            <h2 class="panel-title">Training</h2>
+            <span id="train-status-badge" class="mini-tag">Paused</span>
+          </div>
+
+          <div class="transport-row">
+            <button type="button" id="btn-play" class="btn primary transport-play">Play</button>
+            <button type="button" id="btn-step-batch" class="btn compact" title="Step one mini-batch">&gt;|</button>
+            <button type="button" id="btn-step-epoch" class="btn compact" title="Step one full epoch">&gt;&gt;|</button>
+          </div>
+
+          <div class="train-controls-grid">
+            <div class="control-field">
+              <label for="epochs-select">Max epochs</label>
+              <select id="epochs-select" class="select-control compact">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="30" selected>30</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="speed-select">Speed</label>
+              <select id="speed-select" class="select-control compact">
+                <option value="slow">Slow</option>
+                <option value="medium" selected>Medium</option>
+                <option value="fast">Fast</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="lr-select">Learning rate</label>
+              <select id="lr-select" class="select-control compact">
+                <option value="0.005">0.005</option>
+                <option value="0.015">0.015</option>
+                <option value="0.03">0.03</option>
+                <option value="0.05" selected>0.05</option>
+                <option value="0.1">0.1</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="batch-select">Batch size</label>
+              <select id="batch-select" class="select-control compact">
+                <option value="8">8</option>
+                <option value="16" selected>16</option>
+                <option value="32">32</option>
+                <option value="64">64</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="progress-card">
+            <div class="progress-head">
+              <span id="train-epoch-text">Epoch 0 / 30</span>
+              <span id="train-pct-text" class="progress-pct">0%</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="train-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="train-batch-text" class="progress-sub">Batch 0 / 50</div>
+
+            <div class="progress-metrics">
+              <div>
+                <div class="pm-label">Train</div>
+                <div class="pm-val" id="train-metric-val">--</div>
+              </div>
+              <div>
+                <div class="pm-label">Test</div>
+                <div class="pm-val" id="train-test-metric-val">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <span id="loss-chart-title">Loss (MSE)</span>
+              <span id="loss-chart-readout" class="chart-readout">--</span>
+            </div>
+            <svg id="loss-chart" class="mini-chart" viewBox="0 0 260 125" role="img" aria-label="Train and test loss over epochs"></svg>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <span id="metric-chart-title">MAE (marks)</span>
+              <span id="metric-chart-readout" class="chart-readout">--</span>
+            </div>
+            <svg id="metric-chart" class="mini-chart" viewBox="0 0 260 125" role="img" aria-label="Train and test metric over epochs"></svg>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Floating Hover Tooltip -->
+    <div id="hover-tooltip" class="hover-tooltip" hidden></div>
+
+    <!-- Native Modal Dialog: Neuron Math Inspector -->
+    <dialog id="neuron-modal" closedby="any" aria-labelledby="neuron-modal-title">
+      <div class="modal-inner">
+        <div class="modal-header">
+          <div>
+            <h1 id="neuron-modal-title" class="modal-title">Neuron Math Inspector</h1>
+            <p id="neuron-modal-sub" class="modal-sub"></p>
+          </div>
+          <form method="dialog">
+            <button type="submit" class="btn compact" autofocus>Close</button>
+          </form>
+        </div>
+        <div id="neuron-modal-body" class="modal-body"></div>
+      </div>
+    </dialog>
+
+    <script src="mnist_800.js"></script>
+    <script src="datasets.js"></script>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
