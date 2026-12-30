@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside a reply · Module 5</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><a href="#tokens">NED / AI Engineering</a><span>Module 05 · Saturday</span></header>
+<main>
+<p class="tag">SupportIQ &nbsp; / &nbsp; Offline experiments</p>
+<h1>Inside a reply</h1>
+<p>Follow a delivery complaint from the first token to a checked ticket. All examples stay in this browser.</p>
+<nav aria-label="Experiments">
+<a href="#tokens">01 Tokens</a><a href="#sampling">02 Sampling</a><a href="#messages">03 History</a><a href="#prompts">04 Prompts</a><a href="#validation">05 Validation</a>
+</nav>
+<form>
+<section id="tokens">
+<h2>How much room is left?</h2>
+<label>Recorded Qwen text <select id="text"><option>der se aya</option><option>late</option><option>late!</option><option>My order arrived late.</option></select></label>
+<div id="pieces" class="chips"></div>
+<p>Each box contains a token and its ID. ␣ shows a space. The budget below uses separate, invented counts.</p>
+<hr>
+<label for="history">History in a 128-token window · <b id="used"></b></label>
+<input id="history" type="range" min="0" max="90" value="50">
+<div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="legend"></div>
+<output id="remaining"></output>
+<p>Keep instructions and the new question fixed. How much history can you keep if the reply needs 50 tokens?</p>
+</section>
+
+<section id="sampling" hidden>
+<h2>Which word comes next?</h2>
+<p>“My order arrived …” These three chances are illustrative. Each draw starts with the same unfinished sentence.</p>
+<label for="heat">Temperature · <b id="temp"></b></label>
+<input id="heat" type="range" min="0.5" max="2" step="0.5" value="1">
+<label>Choice filter <select id="filter"><option>All three</option><option>Top-k = 2</option><option>Top-p = 0.8</option><option>Top-p = 0.5</option></select></label>
+<div id="bars"></div>
+<label for="ticket">Ticket number · <b id="number"></b></label>
+<input id="ticket" type="range" min="1" max="100" value="72">
+<output id="word"></output>
+<button id="draw" type="button">Draw 100 times</button>
+<p id="counts" aria-live="polite"></p>
+<p>Top-k keeps a count. Top-p keeps the most likely choices until their chances reach the threshold. Changing popularity cannot establish what happened.</p>
+</section>
+
+<section id="messages" hidden>
+<h2>What does the model see?</h2>
+<p>The user asks “Which order?” after mentioning #4821. Inspect the outgoing words. This simulation sends nothing.</p>
+<label><input type="checkbox" id="prior"> Include earlier turns</label>
+<pre id="sent"></pre><output id="evidence"></output>
+<p>Try the same comparison in 03_conversation_history.py. A model can ignore evidence or make a lucky guess. Check the sent text independently.</p>
+</section>
+
+<section id="prompts" hidden>
+<h2>Would the clerk accept it?</h2>
+<p>Ticket C · Order #0071 came 45 minutes late. I do not want a refund.</p>
+<label>Illustrative reply <select id="version"><option>V1 · Analyze this complaint</option><option>V2 · Request four fields</option></select></label>
+<pre id="reply"></pre>
+<p>Mark every check that passes. The clerk expects the exact ID, category, request flag and summary in JSON.</p>
+<div id="checks"><label><input type="checkbox"> Facts</label><label><input type="checkbox"> Complete</label><label><input type="checkbox"> Format</label><label><input type="checkbox"> Safe</label></div>
+<button type="button" id="grade">Compare judgments</button>
+<output id="marks"></output>
+</section>
+
+<section id="validation" hidden>
+<h2>What can Python trust?</h2>
+<p>A · Order #4821 came 45 minutes late. My biryani was cold. I want my money back.</p>
+<label>Try a draft <select id="fault"><option>Complete reply</option><option>Missing brace</option><option>Missing category</option><option>Quoted boolean</option><option>Invented ID</option><option>Approval field</option></select></label>
+<pre id="draft"></pre>
+<button id="verify" type="button">Check this draft</button>
+<output id="result"></output>
+<p>This demonstration checks the displayed variants. Run ticket.py for the Pydantic rules. Check every summary by hand. Only staff can approve payment.</p>
+</section>
+<footer><button type="reset">Reset experiments</button><a id="next" href="#sampling">Next experiment →</a></footer>
+</form>
+</main>
+</body></html>

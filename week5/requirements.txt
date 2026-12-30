@@ -1,0 +1,7 @@
+# Week 5 Saturday, tested with Python 3.12
+openai==3.76.1
+langchain-core==1.9.8
+langchain-openai==1.8.11
+pydantic==2.14.4
+python-dotenv>=1,<2
+pytest>=8,<10
