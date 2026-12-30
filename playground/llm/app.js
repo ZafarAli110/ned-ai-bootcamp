@@ -146,7 +146,50 @@ element("verify").onclick = () => {
   else result.textContent = "The ID matches. Python flags this request for staff review.";
 };
 
+// Each recorded step gives the active layer, seconds elapsed, calls started and event.
+const start = [0, 0, 0, "A clerk submits order #0071."];
+const accepted = [1, 0, 0, "POST /analyze accepts the message."];
+const sent = [2, 0, 1, "The service sends a prompt to the model."];
+const runs = [
+  [start, accepted, sent, [3, 2, 1, "The model returns a complete draft."],
+    [2, 2, 1, "The shape passes and 0071 matches the source."],
+    [1, 2, 1, "200 · Return five checked fields."],
+    [0, 2, 1, "Ticket 0071 shows a delay and no refund request."]],
+  [[0, 0, 0, "A clerk submits only spaces."], [1, 0, 0, "422 · Nothing remains after trimming spaces."],
+    [0, 0, 0, "Enter a customer message."]],
+  [start, accepted, sent, [3, 2, 1, "The JSON ends without a closing brace."],
+    [2, 2, 2, "Request a complete reply once more."], [3, 4, 2, "The category is missing."],
+    [1, 4, 2, "502 · Stop after two attempts."], [0, 4, 2, "No checked draft. Ask staff to review."]],
+  [start, accepted, sent, [3, 3, 1, "The provider is busy and requests a 4-second wait."],
+    [2, 3, 1, "Waiting 4 seconds plus at least 2 seconds for another call would take 6. Only 5 remain."],
+    [1, 3, 1, "503 · No room for another attempt."], [0, 3, 1, "Service busy. Please try later."]],
+  [start, accepted, sent, [3, 8, 1, "The model has not replied before the deadline."],
+    [1, 8, 1, "504 · Stop waiting."], [0, 8, 1, "Time ran out. Ask staff for help."]],
+  [start, accepted, sent, [3, 2, 1, "The model returns 71."],
+    [2, 2, 1, "71 is a valid digit string. It does not match 0071."],
+    [1, 2, 1, "502 · A new guess cannot establish the missing evidence."],
+    [0, 2, 1, "Ask staff to check the order number."]]
+];
+let step = 0;
+function requestTrace(index) {
+  const run = runs[element("scenario").selectedIndex];
+  step = Math.max(0, Math.min(index, run.length - 1));
+  const [layer, seconds, attempts, message] = run[step];
+  document.querySelectorAll("#layers li").forEach((item, i) => {
+    if (layer === i) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+  element("clock").textContent = seconds + " of 8 seconds · " + attempts + " of 2 calls";
+  element("event").textContent = message;
+  element("backStep").disabled = step === 0;
+  element("nextStep").disabled = step === run.length - 1;
+}
+element("scenario").onchange = () => requestTrace(0);
+element("backStep").onclick = () => requestTrace(step - 1);
+element("nextStep").onclick = () => requestTrace(step + 1);
+
 function reset() {
+  requestTrace(0);
   budget();
   sampling();
   messages();

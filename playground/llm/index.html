@@ -7,13 +7,14 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<header><a href="#tokens">NED / AI Engineering</a><span>Module 05 · Saturday</span></header>
+<header><a href="#tokens">NED / AI Engineering</a><span>Module 05 · Weekend lab</span></header>
 <main>
 <p class="tag">SupportIQ &nbsp; / &nbsp; Offline experiments</p>
 <h1>Inside a reply</h1>
 <p>Follow a delivery complaint from the first token to a checked ticket. All examples stay in this browser.</p>
 <nav aria-label="Experiments">
 <a href="#tokens">01 Tokens</a><a href="#sampling">02 Sampling</a><a href="#messages">03 History</a><a href="#prompts">04 Prompts</a><a href="#validation">05 Validation</a>
+<a href="#request">06 Request</a>
 </nav>
 <form>
 <section id="tokens">
@@ -72,6 +73,21 @@
 <button id="verify" type="button">Check this draft</button>
 <output id="result"></output>
 <p>This demonstration checks the displayed variants. Run ticket.py for the Pydantic rules. Check every summary by hand. Only staff can approve payment.</p>
+</section>
+<section id="request" hidden>
+<h2>Where did the request stop?</h2>
+<p>Sunday · Simulated events. Each submission has eight seconds and at most two provider calls. Predict the final status before stepping through.</p>
+<label>Scenario <select id="scenario">
+<option>Success</option><option>Blank message</option><option>Malformed JSON</option><option>Rate limit</option><option>Timeout</option><option>Wrong ID</option>
+</select></label>
+<ol id="layers" aria-label="Active layer"><li>Form</li><li>API</li><li>Service</li><li>Model</li></ol>
+<div id="clock"></div>
+<output id="event" aria-live="polite"></output>
+<button type="button" id="backStep">Previous</button>
+<button type="button" id="nextStep">Next step</button>
+<hr>
+<b>Worked example · Two broken replies</b>
+<p>At 0 seconds the API accepts a complaint. At 2 seconds the first reply has no closing brace. The service asks once for a corrected draft. At 4 seconds the second reply still fails. The API returns 502 and the clerk sees a review message. Four seconds remain, but no attempts remain.</p>
 </section>
 <footer><button type="reset">Reset experiments</button><a id="next" href="#sampling">Next experiment →</a></footer>
 </form>

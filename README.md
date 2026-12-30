@@ -4,7 +4,7 @@ Standalone repository for weekly classroom demos, step-by-step student labs, TA 
 
 - **Live Slides (GitHub Pages):** [zafarali110.github.io/ned-ai-bootcamp-slides](https://zafarali110.github.io/ned-ai-bootcamp-slides/) ([Slides Repo](https://github.com/ZafarAli110/ned-ai-bootcamp-slides))
 - **[Portfolio guide for every module](./PORTFOLIO.md)** — Design mini projects and module projects that students can demonstrate, test and explain on GitHub and in interviews.
-- **[Week 5 · Generative AI and LLM engineering](week5/README.md)** · [Saturday lessons](week5/day1/README.md) · [Offline LLM playground](playground/llm/index.html) · [Practice notebook](week5/Module_5_Day1_Lab.ipynb)
+- **[Week 5 · Generative AI and LLM engineering](week5/README.md)** · [Saturday](week5/day1/README.md) · [Sunday](week5/day2/README.md) · [SupportIQ starter](week5/day2/04_supportiq_starter/README.md) · [Offline LLM playground](playground/llm/index.html)
 - **[Vector Playground](./playground/vectors/README.md)** — Explore vectors, cosine similarity and text features in 10 interactive lessons. Open [index.html](./playground/vectors/index.html) locally in a browser.
 - **Week 1:** [week1/README.md](./week1/README.md)
   - **Day 1 (Saturday, Classes 1 to 3):** [week1/day1/](./week1/day1/) (`01_` through `13_` ordered Python scripts + Labs 1 to 3)

@@ -1,7 +1,12 @@
-# Week 5 Saturday, tested with Python 3.12
+# Week 5 weekend, tested with Python 3.12
 openai==3.76.1
 langchain-core==1.9.8
 langchain-openai==1.8.11
 pydantic==2.14.4
 python-dotenv>=1,<2
 pytest>=8,<10
+numpy==2.6.0
+fastapi==0.170.6
+uvicorn==0.58.0
+httpx==0.29.0
+streamlit==1.69.0

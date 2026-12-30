@@ -41,4 +41,8 @@ i:nth-child(4){background:var(--spare)}
 #bars div{display:grid;grid-template-columns:65px 1fr 76px;gap:8px;align-items:center;margin:.5rem 0}
 #bars i{height:18px;border-radius:4px}
 #bars b{text-align:right}
+#layers{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;font-weight:650;text-align:center;background:var(--tint);border-radius:8px}
+#layers li{padding:.7rem 0;border-radius:8px}
+#layers [aria-current]{background:var(--strong);color:var(--card)}
+#request button:disabled{background:var(--tint);color:var(--quiet);cursor:default}
 @media(max-width:540px){main{margin-top:1.7rem}nav a{font-size:15px;padding:.6rem}select{display:block;margin-top:.5rem}header{gap:3px}}

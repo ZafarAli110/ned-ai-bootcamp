@@ -1,0 +1,9 @@
+# Tested on Python 3.12
+fastapi==0.170.6
+httpx==0.29.0
+openai==3.76.1
+pydantic==2.14.4
+python-dotenv==1.2.5
+pytest==9.2.0
+streamlit==1.69.0
+uvicorn==0.58.0

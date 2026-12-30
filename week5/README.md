@@ -8,6 +8,8 @@ A customer writes “Order #4821 came 45 minutes late. My biryani was cold. I wa
 - Inspect the exact messages a program sends. Compare local and hosted inference by quality, wait, cost and privacy.
 - Improve instructions using the same five complaints, keeping unsafe outcomes visible.
 - Read JSON, validate its fields with Pydantic and check the evidence independently.
+- Compare messages by meaning, trace a LangChain pipeline and connect FastAPI to a Streamlit form.
+- Test the application's response to a bad reply, a busy service and a timeout.
 
 ## Where This Learning Applies & What You Can Build
 
@@ -30,14 +32,21 @@ In Microsoft Foundry, a catalog helps you choose a model. A deployment makes a m
 
 ## Directory map
 
-This code release covers Saturday. [Day 1 slides](https://zafarali110.github.io/ned-ai-bootcamp-slides/module-05-day-1/) and [slides source](https://github.com/ZafarAli110/ned-ai-bootcamp-slides/tree/main/decks/module-05) use the same examples.
+[Saturday](day1/README.md) · [Day 1 slides](https://zafarali110.github.io/ned-ai-bootcamp-slides/module-05-day-1/) · [Day 1 notebook](Module_5_Day1_Lab.ipynb)
 
 1. [Inference](day1/01_llm_inference/README.md) · Why did Python receive only 48?
 2. [Chatbot](day1/02_build_a_chatbot/README.md) · What survives the first turn?
 3. [Prompts](day1/03_prompt_engineering/README.md) · Which version works better?
 4. [Structured outputs](day1/04_structured_outputs/README.md) · Can a valid record still be wrong?
 
-Also available as a [practice notebook](Module_5_Day1_Lab.ipynb) for JupyterLab or Colab and an [offline playground](../playground/llm/index.html). Open the HTML file locally in a browser.
+[Sunday](day2/README.md) · [Day 2 slides](https://zafarali110.github.io/ned-ai-bootcamp-slides/module-05-day-2/) · [Day 2 notebook](Module_5_Day2_Lab.ipynb)
+
+1. [Meaning and chains](day2/01_langchain/README.md) · Which checks belong in Python?
+2. [Providers](day2/02_model_providers/README.md) · Can we change the model without changing the rules?
+3. [LLM applications](day2/03_llm_applications/README.md) · What happens when the clerk submits the form?
+4. [SupportIQ starter](day2/04_supportiq_starter/README.md) · Build and demonstrate a checked assistant.
+
+Open the [offline playground](../playground/llm/index.html) in a browser. See the [slide source](https://github.com/ZafarAli110/ned-ai-bootcamp-slides/tree/main/decks/module-05) for both days.
 
 ## Setup
 
@@ -66,7 +75,11 @@ python week5/day1/01_llm_inference/01_words_to_tokens.py
 python week5/day1/02_build_a_chatbot/05_mini_chatbot.py
 python week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py
 python week5/day1/04_structured_outputs/04_mini_ticket_checker.py
-python -m pytest -q week5/tests
+python week5/day2/01_langchain/02_similarity.py
+python week5/day2/01_langchain/05_mini_chain.py
+python week5/day2/02_model_providers/live.py
+python week5/day2/03_llm_applications/01_deadline.py
+python -m pytest -q week5
 ```
 
-Default scripts use local examples, even if keys exist. Follow [live setup](LIVE.md) for optional model calls. For local notebooks install JupyterLab in this environment and run `python -m jupyterlab`. Colab users can upload the notebook directly. All notebook data is embedded.
+Default lessons use local examples. Follow [live setup](LIVE.md) for optional model calls. The starter has its own settings and one intentionally pending test. For local notebooks install JupyterLab in this environment and run `python -m jupyterlab`. Colab users can upload either notebook directly. All notebook data is embedded.
