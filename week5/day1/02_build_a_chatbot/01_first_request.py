@@ -1,76 +1,125 @@
-"""Week 5 · Can Python ask the model a question?
+"""Week 5 · First API request and the power of system instructions.
 
-Run from the repository root
-    python week5/day1/02_build_a_chatbot/01_first_request.py
+Run from the repository root:
+    python week5/day1/02_build_a_chatbot/01_first_request.py           # offline replay
+    python week5/day1/02_build_a_chatbot/01_first_request.py --gemini  # Gemini free tier (primary)
+    python week5/day1/02_build_a_chatbot/01_first_request.py --live    # optional local Qwen
 
-Use --live after setup to send two real requests. Otherwise inspect a replay.
+See week5/LIVE.md for API key setup. Always use fictional text on free hosted tiers.
 """
 
-import time
-import os
 import sys
+import time
 from pathlib import Path
 
-from dotenv import load_dotenv
-from openai import APIError, OpenAI
-
-QUESTION = "Reply with only the digits in order #4821."
-# A role tells the chat server who supplied the words in content.
-MESSAGES = [{"role": "user", "content": QUESTION}]
+SIMPLE_QUESTION = "In one sentence: what is a token in a language model?"
+PASSWORD_QUESTION = "Should I store passwords in my database?"
+SYSTEM_ROLES = [
+    ("Generic helper", "You are a helpful assistant."),
+    (
+        "Senior security reviewer",
+        "You are a senior security reviewer. Answer in at most two sentences and name the specific technique.",
+    ),
+    ("Strict binary", "Answer only with YES or NO."),
+]
 
 
 def demo_1():
-    """Find the answer inside selected fields from a recorded local response."""
-    print("Recorded Qwen example. Request messages", MESSAGES)
+    """Inspect selected fields inside a recorded chat-completion response."""
+    messages = [{"role": "user", "content": SIMPLE_QUESTION}]
+    print("Recorded request:", messages)
     reply = {
-        "choices": [{"message": {"content": "4821"}, "finish_reason": "stop"}],
-        "usage": {"prompt_tokens": 25, "completion_tokens": 5},
+        "choices": [
+            {
+                "message": {
+                    "content": "A token is a small piece of text (a word, subword, or symbol) that a model processes as a numeric ID."
+                },
+                "finish_reason": "stop",
+            }
+        ],
+        "usage": {"prompt_tokens": 18, "completion_tokens": 25},
     }
-    # The surrounding record carries more than the answer. Lists start at zero.
     first = reply["choices"][0]
-    print(first["message"]["content"], first["finish_reason"], reply["usage"])
+    print("Reply:", first["message"]["content"])
+    print("finish_reason:", first["finish_reason"], "| usage:", reply["usage"])
+
+
+def demo_2():
+    """Same user question, three very different system instructions (illustrative replay)."""
+    print("\nQuestion:", PASSWORD_QUESTION)
+    replays = [
+        "No, you should never store plain-text passwords directly in your database. Always hash them first.",
+        "Never store plain-text passwords; hash them with a slow salted algorithm such as Argon2id or bcrypt.",
+        "NO",
+    ]
+    for (label, system_prompt), answer in zip(SYSTEM_ROLES, replays, strict=True):
+        print(f"\n[{label}] system={system_prompt!r}")
+        print("  -> Illustrative reply:", answer)
 
 
 def live():
-    """Ask the same question twice, changing only the maximum reply length."""
-    # Read this week's ignored .env file. Existing terminal settings take priority.
-    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
-    client = OpenAI(base_url=os.environ["MODEL_URL"], api_key=os.environ["MODEL_KEY"],
-                    timeout=45, max_retries=0)
-    model = os.environ["MODEL_NAME"]
-    print("Live model", model)  # Never print MODEL_KEY.
+    """Send both experiments live using --gemini (primary) or --live (optional local Qwen)."""
+    try:
+        from openai import APIError, OpenAI
+    except ModuleNotFoundError:
+        raise SystemExit(
+            "Missing Week 5 packages. Activate week5/.venv or run: "
+            "python -m pip install -r week5/requirements.txt"
+        ) from None
 
-    for limit in [2, 16]:
-        # The SDK sends our settings and messages to the server's chat endpoint.
-        # The clock difference measures how long we waited for the whole reply.
-        start = time.perf_counter()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from model_settings import connection
+
+    settings = connection()
+    client = OpenAI(
+        base_url=settings["MODEL_URL"],
+        api_key=settings["MODEL_KEY"],
+        timeout=45,
+        max_retries=0,
+    )
+    model = settings["MODEL_NAME"]
+    print("\nLive model:", model)
+
+    print("\n--- Part 1: One question, one answer ---")
+    start = time.perf_counter()
+    try:
         reply = client.chat.completions.create(
-            model=model, messages=MESSAGES, temperature=0, max_tokens=limit,
+            model=model,
+            messages=[{"role": "user", "content": SIMPLE_QUESTION}],
+            temperature=0,
+            max_tokens=80,
         )
-        seconds = time.perf_counter() - start
-
-        # The SDK gives us Python objects. The first choice holds a message.
-        if not reply.choices:
-            print("No answer available.")
-            continue
+    except APIError as error:
+        status = getattr(error, "status_code", "unreachable")
+        raise SystemExit(f"Request failed ({status}). See week5/LIVE.md.") from None
+    seconds = time.perf_counter() - start
+    if reply.choices:
         first = reply.choices[0]
-        print("Cap", limit, "| seconds", round(seconds, 3))
-        print("Text", first.message.content, "| reason", first.finish_reason)
+        print(f"({seconds:.2f}s, {first.finish_reason}) {first.message.content}")
         if reply.usage:
-            print("Input tokens", reply.usage.prompt_tokens)
-            print("Output tokens", reply.usage.completion_tokens)
-        if first.finish_reason == "stop":
-            print("Matches the source?", first.message.content == "4821")
-        else:
-            print("Do not use this incomplete response.")
+            print("Tokens in/out:", reply.usage.prompt_tokens, "/", reply.usage.completion_tokens)
+
+    print("\n--- Part 2: Same question, three system roles ---")
+    for label, system_prompt in SYSTEM_ROLES:
+        try:
+            reply = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": PASSWORD_QUESTION},
+                ],
+                temperature=0,
+                max_tokens=80,
+            )
+        except APIError as error:
+            status = getattr(error, "status_code", "unreachable")
+            raise SystemExit(f"Request failed ({status}). See week5/LIVE.md.") from None
+        if reply.choices:
+            print(f"[{label}] -> {reply.choices[0].message.content}")
 
 
 if __name__ == "__main__":
     demo_1()
-    if "--live" in sys.argv:
-        try:
-            live()
-        except KeyError as error:
-            raise SystemExit(f"Missing {error}. See week5/.env.example.") from None
-        except APIError:
-            raise SystemExit("Model call failed. Check the server, settings and access.") from None
+    demo_2()
+    if "--gemini" in sys.argv or "--live" in sys.argv:
+        live()

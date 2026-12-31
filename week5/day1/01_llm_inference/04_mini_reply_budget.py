@@ -1,16 +1,15 @@
-"""Week 5 · Will the whole order number fit?
+"""Week 5 · Context budget and the three ways a reply stops.
 
 Run from the repository root
     python week5/day1/01_llm_inference/04_mini_reply_budget.py
 
-The first calculation is hypothetical. The second uses two real local Qwen runs.
+demo_1 calculates remaining space in a 128-token context window.
+demo_2 compares the three stop cases for "Describe a cat in three sentences."
 """
 
 
 def demo_1():
-    """Budget the shared space for the input and the generated answer."""
-    # The context window is the total number of tokens this example can hold.
-    # Actual server limits vary. Formatting and earlier messages take space too.
+    """Budget the shared space for input tokens and generated output tokens."""
     window = 128
     instructions_and_formatting = 18
     history = 50
@@ -19,27 +18,27 @@ def demo_1():
 
     used = instructions_and_formatting + history + question
     free = window - used
-    print("Used", used, "tokens. Free", free, "tokens.")
+    print(f"Used {used} tokens. Free {free} tokens.")
     if requested > free:
-        print("Short by", requested - free, "tokens.")
+        print(f"Short by {requested - free} tokens.")
     else:
         print("The requested reply fits.")
-    # Change history to 40. Which earlier fact might you lose by shortening it?
 
 
 def demo_2():
-    """Replay one prompt at two output caps and inspect the finish reason."""
-    print("Recorded Qwen question: Reply with only the digits in order #4821.")
-    # The keys are maximum output token counts. Each value holds text and a reason.
-    runs = {2: ("48", "length"), 16: ("4821", "stop")}
-    for limit, response in runs.items():
-        text, reason = response
-        print("Limit", limit, "returned", text, "with reason", reason)
+    """Compare natural stop, stop text, and hitting max_tokens."""
+    print('Prompt: "Describe a cat in three sentences."')
+    runs = [
+        ("Default (natural end)", "Cats love warm sunny spots. They nap often. They purr when happy.", "stop"),
+        ('stop=["."]', "Cats love warm sunny spots", "stop"),
+        ("max_tokens=8", "Cats love warm sunny spots. They", "length"),
+    ]
+    for setting, text, reason in runs:
+        print(f"\nSetting: {setting}")
+        print(f"  Text: {text!r}")
+        print(f"  finish_reason: {reason}")
         if reason != "stop":
-            print("Incomplete. Keep this out of the ticket.")
-            continue
-        # Even a natural stop cannot prove that the generated digits are correct.
-        print("Matches the source?", text == "4821")
+            print("  -> Truncated mid-sentence! Do not treat this as a finished answer.")
 
 
 if __name__ == "__main__":

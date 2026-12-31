@@ -1,10 +1,10 @@
 """Run inside the reference folder with python -m pytest -q."""
 
-import asyncio
 import json
 import sys
+import time
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import httpx
 import pytest
@@ -74,8 +74,8 @@ def test_one_correction():
     valid = ("stop", json.dumps(CASES[0]["reply"]))
     with patch.object(service, "ask_once", side_effect=[("length", "{"), valid]) as call:
         assert submit(SOURCE).status_code == 200
-        assert call.await_count == 2
-        assert call.await_args.args[1] != service.RULES
+        assert call.call_count == 2
+        assert call.call_args.args[1] != service.RULES
 
 
 @pytest.mark.parametrize("failure", ["{", "{}", '{"refund_approved": true}'])
@@ -83,7 +83,7 @@ def test_never_three_calls(failure):
     """A bad reply cannot consume an unlimited number of calls."""
     with patch.object(service, "ask_once", return_value=("stop", failure)) as call:
         assert submit(SOURCE).status_code == 502
-        assert call.await_count == 2
+        assert call.call_count == 2
 
 
 @pytest.mark.parametrize("source", ["Order #0999", "Order #4821 or #9933", "No number"])
@@ -91,7 +91,7 @@ def test_evidence(source):
     """Stop at a mismatch without requesting a different guess."""
     with patch.object(service, "ask_once", return_value=("stop", json.dumps(CASES[0]["reply"]))) as call:
         assert submit(source).status_code == 502
-        call.assert_awaited_once()
+        call.assert_called_once()
 
 
 def test_false_claim():
@@ -108,7 +108,7 @@ def test_unavailable():
         reply = submit(SOURCE)
         assert reply.status_code == 503
         assert "private text" not in reply.text and SOURCE not in reply.text
-        call.assert_awaited_once()
+        call.assert_called_once()
 
 
 def test_busy():
@@ -118,14 +118,15 @@ def test_busy():
     busy = RateLimitError("Busy", response=response, body=None)
     with patch.object(service, "ask_once", side_effect=busy) as call:
         assert submit(SOURCE).status_code == 503
-        call.assert_awaited_once()
+        call.assert_called_once()
 
 
 def test_timeout(monkeypatch):
-    """An overall deadline also cancels a slow call that did not time itself out."""
-    async def slow(*args):
+    """An overall deadline rejects a slow call that exceeded the budget."""
+    def slow(*args):
         """Wait beyond the deliberately small test budget."""
-        await asyncio.sleep(1)
+        time.sleep(0.05)
+        return ("stop", json.dumps(CASES[0]["reply"]))
 
     monkeypatch.setattr(service, "BUDGET", 0.02)
     monkeypatch.setattr(service, "ask_once", slow)

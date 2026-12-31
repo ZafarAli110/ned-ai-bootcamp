@@ -28,11 +28,11 @@ def demo_2():
     """Outline which settings change when another computer runs the model."""
     # Configuration means values we can change without rewriting shop policy.
     local = {"name": "qwen-local", "url": "http://127.0.0.1:8080/v1"}
-    hosted = {"name": "class-deployment", "url": "https://example.invalid/v1"}
+    hosted = {"name": "gemini-3.1-flash-lite",
+              "url": "https://generativelanguage.googleapis.com/v1beta/openai/"}
     for settings in [local, hosted]:
         print("Example only", settings["name"], settings["url"])
-    # The hosted address is deliberately fictional. A deployment is a chosen
-    # model made available under a name. Read its real address from the provider.
+    # The same Python library speaks to both servers. Only Google gets its key.
     # A credential proves access. Keep it out of source files and printouts.
 
 

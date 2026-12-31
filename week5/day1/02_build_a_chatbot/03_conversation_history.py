@@ -1,87 +1,93 @@
-"""Week 5 · Can a model see the first turn?
+"""Week 5 · Stateless APIs: every call starts from zero unless you resend history.
 
-Run from the repository root
-    python week5/day1/02_build_a_chatbot/03_conversation_history.py
+Run from the repository root:
+    python week5/day1/02_build_a_chatbot/03_conversation_history.py           # offline replay
+    python week5/day1/02_build_a_chatbot/03_conversation_history.py --gemini  # Gemini free tier
+    python week5/day1/02_build_a_chatbot/03_conversation_history.py --live    # optional local Qwen
 
-Predict the evidence in each request. Add --live to compare model answers.
+"Memory" in a chatbot is simply your Python app storing earlier turns in a list
+and resending that whole list on every new request.
 """
 
-import os
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-from openai import APIError, OpenAI
-
-# The application supplies the rule. The user supplies the facts.
-# In one local run, "Use only this chat. Answer with the ID or unknown."
-# produced unknown even with the history. Try that rule after the first comparison.
-RULE = {
-    "role": "system",
-    "content": ("This is a fictional order ID extraction exercise. For 'Which order?' "
-                "copy the digits after # from earlier messages. If there is no #, "
-                "reply unknown. Return digits or unknown only."),
-}
-QUESTION = {"role": "user", "content": "Which order?"}
+SYSTEM = {"role": "system", "content": "You are a concise, friendly assistant."}
 
 
 def requests():
-    """Construct two requests with identical instructions and follow-up text."""
-    alone = [RULE, QUESTION]
-    history = [RULE]
-    history.append({"role": "user", "content": "My order is #4821."})
-    # We supply the previous assistant turn, just as a chat app would.
-    history.append({"role": "assistant", "content": "I see order #4821."})
-    history.append(QUESTION)
-    return [alone, history]
+    """Compare asking a follow-up with NO history vs. WITH prior turns."""
+    without_memory = [
+        SYSTEM,
+        {"role": "user", "content": "What is my name?"},
+    ]
+    with_memory = [
+        SYSTEM,
+        {"role": "user", "content": "My name is Zafar."},
+        {"role": "assistant", "content": "Nice to meet you, Zafar."},
+        {"role": "user", "content": "What is my name?"},
+    ]
+    return [("No history (broken memory)", without_memory), ("With history (fixed)", with_memory)]
 
 
 def demo_1():
-    """Inspect the words that will reach the model before sending anything."""
-    for messages in requests():
-        print("New request")
+    """Print the exact message list sent on both requests."""
+    for label, messages in requests():
+        print(f"\n=== {label} ===")
         for turn in messages:
-            print(turn["role"], turn["content"])
-        # A chat template formats the messages into text for this model.
-        # A file on the laptop is also invisible unless we supply its contents.
+            print(f"  {turn['role']:9}: {turn['content']}")
+    # Call 1 has zero evidence of the name. Call 2 includes both earlier turns.
 
 
 def practice():
-    """Lab 3. Complete a fresh conversation, then inspect it before sending."""
-    turns = [RULE, {"role": "user", "content": "My order is #0368."}]
-    # TODO Append the assistant's reply "I see order #0368." with the right role.
-    # TODO Append the same follow-up question used in the controlled comparison.
-    print("Your practice request", turns)
+    """Lab 3 TODO: build your own two-turn conversation and inspect it."""
+    my_name = "Ayesha"
+    turns = [SYSTEM, {"role": "user", "content": f"My name is {my_name}."}]
+    # TODO Append {"role": "assistant", "content": f"Nice to meet you, {my_name}."}
+    # TODO Append {"role": "user", "content": "What is my name?"}
+    print("\nPractice request:", turns)
 
 
 def live():
-    """Measure the extra input tokens needed to include the previous turns."""
-    # Read this week's ignored .env file. Existing terminal settings take priority.
-    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
-    client = OpenAI(base_url=os.environ["MODEL_URL"], api_key=os.environ["MODEL_KEY"],
-                    timeout=45, max_retries=0)
-    model = os.environ["MODEL_NAME"]
-    for messages in requests():
-        reply = client.chat.completions.create(
-            model=model, messages=messages, temperature=0, max_tokens=32,
-        )
-        if not reply.choices:
-            print("No answer available.")
-            continue
-        first = reply.choices[0]
-        print("Live answer", first.message.content, "| finish", first.finish_reason)
-        if reply.usage:
-            print("Input tokens", reply.usage.prompt_tokens)
-    # A lucky guess in the first reply still has no evidence. Never mix chats.
+    """Run both requests live and watch prompt_tokens grow when history is included."""
+    try:
+        from openai import APIError, OpenAI
+    except ModuleNotFoundError:
+        raise SystemExit(
+            "Missing Week 5 packages. Activate week5/.venv or run: "
+            "python -m pip install -r week5/requirements.txt"
+        ) from None
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from model_settings import connection
+
+    settings = connection()
+    client = OpenAI(
+        base_url=settings["MODEL_URL"],
+        api_key=settings["MODEL_KEY"],
+        timeout=45,
+        max_retries=0,
+    )
+    model = settings["MODEL_NAME"]
+    for label, messages in requests():
+        try:
+            reply = client.chat.completions.create(
+                model=model,
+                messages=messages,
+                temperature=0,
+                max_tokens=40,
+            )
+        except APIError as error:
+            status = getattr(error, "status_code", "unreachable")
+            raise SystemExit(f"Request failed ({status}). See week5/LIVE.md.") from None
+        if reply.choices:
+            print(f"\n[{label}] -> {reply.choices[0].message.content}")
+            if reply.usage:
+                print("  prompt_tokens:", reply.usage.prompt_tokens)
 
 
 if __name__ == "__main__":
     demo_1()
-    # practice()  # Uncomment for Lab 3. This function only prints the request.
-    if "--live" in sys.argv:
-        try:
-            live()
-        except KeyError as error:
-            raise SystemExit(f"Missing {error}. See week5/.env.example.") from None
-        except APIError:
-            raise SystemExit("Model call failed. Check the server, settings and access.") from None
+    # practice()  # Uncomment for Lab 3.
+    if "--gemini" in sys.argv or "--live" in sys.argv:
+        live()

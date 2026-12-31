@@ -1,6 +1,5 @@
 """Instructor reference · Run python -m uvicorn api:app."""
 
-import asyncio
 import logging
 import time
 import uuid
@@ -17,7 +16,7 @@ log = logging.getLogger("uvicorn.error")
 
 
 @app.exception_handler(RequestValidationError)
-async def invalid_input(request, error):
+def invalid_input(request, error):
     """Do not echo provider keys or customer text in a validation error."""
     return JSONResponse(status_code=422, content={"detail": "Enter one valid message."})
 
@@ -25,19 +24,18 @@ async def invalid_input(request, error):
 @app.get("/mode")
 def mode():
     """Let the clerk distinguish a recording from a live request."""
-    return {"mode": "live" if service.MODE == "live" else "replay"}
+    return {"mode": service.MODE if service.MODE in ("live", "gemini", "replay") else "unknown"}
 
 
 @app.post("/analyze", response_model=Response)
-async def submit(body: Complaint):
+def submit(body: Complaint):
     """Limit the total wait and expose only checked data or safe error messages."""
     start = time.monotonic()
     event = {"attempts": 0}
     status = 500
     try:
-        # The outer timer covers provider calls, retries and waits together.
-        async with asyncio.timeout(service.BUDGET):
-            result = await service.analyze(body.message, event)
+        # llm_service checks the shared deadline before and after each attempt.
+        result = service.analyze(body.message, event)
         status = 200
         return result
     except service.InvalidDraft:

@@ -19,7 +19,7 @@
 <form>
 <section id="tokens">
 <h2>How much room is left?</h2>
-<label>Recorded Qwen text <select id="text"><option>der se aya</option><option>late</option><option>late!</option><option>My order arrived late.</option></select></label>
+<label>BPE tokenizer example <select id="text"><option>unbelievable</option><option>ChatGPT!</option><option>100,000</option><option>def greet():</option><option>Pick a random number.</option></select></label>
 <div id="pieces" class="chips"></div>
 <p>Each box contains a token and its ID. ␣ shows a space. The budget below uses separate, invented counts.</p>
 <hr>
@@ -32,8 +32,8 @@
 </section>
 
 <section id="sampling" hidden>
-<h2>Which word comes next?</h2>
-<p>“My order arrived …” These three chances are illustrative. Each draw starts with the same unfinished sentence.</p>
+<h2>Which digit comes next?</h2>
+<p>“Pick a random number between 1 and 10.” These 60 / 25 / 15 chances are simplified. Models strongly favor “7”.</p>
 <label for="heat">Temperature · <b id="temp"></b></label>
 <input id="heat" type="range" min="0.5" max="2" step="0.5" value="1">
 <label>Choice filter <select id="filter"><option>All three</option><option>Top-k = 2</option><option>Top-p = 0.8</option><option>Top-p = 0.5</option></select></label>
@@ -48,10 +48,10 @@
 
 <section id="messages" hidden>
 <h2>What does the model see?</h2>
-<p>The user asks “Which order?” after mentioning #4821. Inspect the outgoing words. This simulation sends nothing.</p>
+<p>You ask “What is my name?” after saying “My name is Zafar.” Inspect the outgoing list. This simulation sends nothing.</p>
 <label><input type="checkbox" id="prior"> Include earlier turns</label>
 <pre id="sent"></pre><output id="evidence"></output>
-<p>Try the same comparison in 03_conversation_history.py. A model can ignore evidence or make a lucky guess. Check the sent text independently.</p>
+<p>Try the same comparison in 03_conversation_history.py. “Memory” is simply your Python app resending prior turns on every request.</p>
 </section>
 
 <section id="prompts" hidden>

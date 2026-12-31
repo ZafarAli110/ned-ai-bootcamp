@@ -1,56 +1,44 @@
-"""Week 5 · How does one possible ending become the next token?
+"""Week 5 · Why are LLMs not truly random?
 
 Run from the repository root
     python week5/day1/01_llm_inference/02_next_token.py
 
-Imagine 100 numbered tickets. Which word wins ticket 72?
-The chances here are invented so that we can do every step on paper.
+Prompt: "Pick a random number between 1 and 10. Reply with the number only."
+Ask an LLM for a random number and it strongly favors "7".
+These 60 / 25 / 15 chances are simplified for hand calculation.
 """
 
 import random
 
 
 def choose(ticket):
-    """Assign every integer from 1 through 100 to exactly one possible ending."""
+    """Map integers 1 through 100 to three candidate digit tokens."""
     if not 1 <= ticket <= 100:
         raise ValueError("Choose a ticket between 1 and 100.")
     if ticket <= 60:
-        return "late"
+        return "7"
     if ticket <= 85:
-        return "cold"  # 61 through 85 cover 25 tickets.
-    return "today"
+        return "3"  # 61 through 85 cover 25 tickets.
+    return "4"
 
 
 def demo_1():
-    """Use the same draw twice and see why the second choice changes."""
-    sentence = "My order arrived"
+    """Draw one ticket and read which candidate wins."""
     ticket = 72
-    sentence += " " + choose(ticket)
-    print(sentence)
-
-    # Decoding means extending the text one token at a time. The longer input
-    # gives the model new evidence. These new ranges belong to the new sentence.
-    if ticket <= 70:
-        sentence += "."
-    elif ticket <= 90:
-        sentence += " and"
-    else:
-        sentence += " again"
-    print(sentence)
+    print("Prompt: Pick a random number between 1 and 10.")
+    print(f"Ticket {ticket} lands on -> {choose(ticket)!r}")
+    # Ticket 1..60 picks "7", 61..85 picks "3", 86..100 picks "4".
+    # Even when "7" leads, sampling can still draw an underdog like "3".
 
 
 def demo_2():
-    """Draw many times from the same starting sentence and count each ending."""
-    # A seed repeats this classroom experiment. Change 42 and compare the counts.
-    draw = random.Random(42)
-    counts = {"late": 0, "cold": 0, "today": 0}
-    for attempt in range(100):
-        ticket = draw.randint(1, 100)
-        word = choose(ticket)
-        counts[word] += 1
-    print("100 simulated first choices", counts)
-    # The expected counts are 60, 25 and 15. A sample can differ from them.
-    # A greedy choice would pick the largest chance (late) on every first draw.
+    """Simulate 100 draws from the same prompt and tally the winners."""
+    rng = random.Random(42)
+    counts = {"7": 0, "3": 0, "4": 0}
+    for _ in range(100):
+        counts[choose(rng.randint(1, 100))] += 1
+    print("100 simulated draws:", counts)
+    # Expected counts are 60, 25 and 15. Greedy decoding always picks "7".
 
 
 if __name__ == "__main__":

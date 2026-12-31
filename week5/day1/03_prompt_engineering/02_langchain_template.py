@@ -4,13 +4,12 @@ Run from the repository root
     python week5/day1/03_prompt_engineering/02_langchain_template.py
 
 Use --live to send the two rendered prompts. The default just prepares them.
+Choose --live for the configured server or --gemini for Google. See week5/LIVE.md.
 """
 
-import os
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 from openai import APIError
@@ -35,10 +34,13 @@ def demo_1():
 
 def live():
     """Add a model wrapper after the template and read the response text."""
-    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    # Find the shared connection settings in week5 when run from any folder.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from model_settings import connection
+    settings = connection()
     chat = ChatOpenAI(
-        model=os.environ["MODEL_NAME"], base_url=os.environ["MODEL_URL"],
-        api_key=os.environ["MODEL_KEY"], temperature=0, max_retries=0, timeout=45,
+        model=settings["MODEL_NAME"], base_url=settings["MODEL_URL"],
+        api_key=settings["MODEL_KEY"], temperature=0, max_retries=0, timeout=45,
     )
     # The pipe hands the filled messages to the model. Only now do we send them.
     chain = PROMPT | chat
@@ -50,10 +52,9 @@ def live():
 
 if __name__ == "__main__":
     demo_1()
-    if "--live" in sys.argv:
+    if "--live" in sys.argv or "--gemini" in sys.argv:
         try:
             live()
-        except KeyError as error:
-            raise SystemExit(f"Missing {error}. See week5/.env.example.") from None
-        except APIError:
-            raise SystemExit("Model call failed. Check the server, settings and access.") from None
+        except APIError as error:
+            status = getattr(error, "status_code", "unreachable")
+            raise SystemExit(f"Request failed ({status}). See week5/LIVE.md.") from None

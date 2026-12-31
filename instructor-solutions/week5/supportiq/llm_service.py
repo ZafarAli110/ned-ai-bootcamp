@@ -1,6 +1,5 @@
 """SupportIQ model connection. Only fictional messages belong in this exercise."""
 
-import asyncio
 import json
 import re
 import time
@@ -10,7 +9,7 @@ import os
 from pathlib import Path
 
 from dotenv import dotenv_values
-from openai import APIError, APIStatusError, APITimeoutError, AsyncOpenAI
+from openai import APIError, APIStatusError, APITimeoutError, OpenAI
 from pydantic import ValidationError
 
 from schemas import Response, Ticket
@@ -28,7 +27,7 @@ class Unavailable(Exception):
     """The current configuration cannot answer this request."""
 
 
-async def ask_once(source, rules, seconds):
+def ask_once(source, rules, seconds):
     """Return a finish reason and text from one replay or compatible live call."""
     # In replay mode we use only the matching input. No actual inference occurs.
     if MODE == "replay":
@@ -37,18 +36,28 @@ async def ask_once(source, rules, seconds):
                 return "stop", json.dumps(case["reply"])
         raise Unavailable("No matching recording")
 
-    if MODE != "live":
+    # Keep the Google key separate from the laptop's connection settings.
+    if MODE == "gemini":
+        key = SETTINGS.get("GEMINI_API_KEY")
+        if not key or not key.strip():
+            raise Unavailable("Missing Gemini key")
+        url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+        model = "gemini-3.1-flash-lite"
+    elif MODE == "live":
+        for name in ["MODEL_URL", "MODEL_KEY", "MODEL_NAME"]:
+            if not SETTINGS.get(name):
+                raise Unavailable("Missing model setting")
+        url = SETTINGS["MODEL_URL"]
+        key = SETTINGS["MODEL_KEY"]
+        model = SETTINGS["MODEL_NAME"]
+    else:
         raise Unavailable("Unknown mode")
-    for key in ["MODEL_URL", "MODEL_KEY", "MODEL_NAME"]:
-        if not SETTINGS.get(key):
-            raise Unavailable("Missing model setting")
 
-    # async lets the API stop waiting at its deadline. await means we need the
-    # returned value before continuing. The SDK must not retry behind our backs.
-    async with AsyncOpenAI(base_url=SETTINGS["MODEL_URL"], api_key=SETTINGS["MODEL_KEY"],
-                           timeout=seconds, max_retries=0) as client:
-        reply = await client.chat.completions.create(
-            model=SETTINGS["MODEL_NAME"], temperature=0, max_tokens=200,
+    # Keep automatic retries off so the app counts every attempt against the deadline.
+    with OpenAI(base_url=url, api_key=key.strip(),
+                timeout=seconds, max_retries=0) as client:
+        reply = client.chat.completions.create(
+            model=model, temperature=0, max_tokens=200,
             messages=[{"role": "system", "content": rules},
                       {"role": "user", "content": source}],
         )
@@ -101,7 +110,7 @@ def retry_delay(error):
         raise Unavailable("Invalid wait instruction") from None
 
 
-async def analyze(source, event):
+def analyze(source, event):
     """Share one deadline between a possible correction and a temporary outage."""
     # Decline the classroom privacy request without sending it to another provider.
     if "another customer's address" in source.lower().replace("’", "'"):
@@ -117,7 +126,7 @@ async def analyze(source, event):
         if remaining <= 0:
             raise TimeoutError()
         try:
-            reason, text = await ask_once(source, rules, remaining)
+            reason, text = ask_once(source, rules, remaining)
         except APITimeoutError:
             raise TimeoutError() from None
         except APIStatusError as error:
@@ -127,10 +136,13 @@ async def analyze(source, event):
             wait = retry_delay(error)
             if wait + 2 > deadline - time.monotonic():
                 raise Unavailable("Insufficient time") from None
-            await asyncio.sleep(wait)
+            time.sleep(wait)
             continue
         except APIError:
             raise Unavailable("Provider connection failed") from None
+
+        if time.monotonic() > deadline:
+            raise TimeoutError()
 
         if reason == "stop":
             try:

@@ -1,88 +1,115 @@
-"""Week 5 · Give a chatbot its own short history.
+"""Week 5 · Mini chatbot + context boundary (tickets.csv).
 
-Run from the repository root
-    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py
+Run from the repository root:
+    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py           # offline demo
+    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py --gemini  # interactive chat (Gemini)
+    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py --live    # interactive chat (local Qwen)
 
-The default replays a two-turn conversation. Add --live to type your own
-fictional messages. Use /new to clear the chat and /quit to stop.
+Inside live chat: type /new to clear memory before switching topics/customers, /quit to stop.
 """
 
-import os
+import csv
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-from openai import APIError, OpenAI
+HERE = Path(__file__).resolve().parent
 
 
 def new_chat():
-    """Start a fresh conversation with only the application's instruction."""
-    rule = ("This is a fictional order ID extraction exercise. Copy any supplied ID. "
-            "For 'Which order?' repeat the digits after # from earlier messages. "
-            "If there is no #, reply unknown. Never invent an order.")
-    return [{"role": "system", "content": rule}]
+    """Start a fresh conversation with only the system instruction."""
+    return [
+        {
+            "role": "system",
+            "content": "You are a concise study and engineering assistant. Do not invent missing facts.",
+        }
+    ]
+
+
+def actual_ticket_average(csv_path):
+    """Compute the exact average hours per ticket in Python (never leave sums to guessing)."""
+    with csv_path.open(encoding="utf-8", newline="") as file:
+        hours = [float(row["hours"]) for row in csv.DictReader(file)]
+    return round(sum(hours) / len(hours), 1)
 
 
 def demo_1():
-    """Show exactly what an application stores between two example turns."""
-    history = new_chat()
-    print("Illustrative replay")
-    examples = [
-        ("My order is #4821.", "I see order #4821."),
-        ("Which order?", "#4821"),
-    ]
-    for question, answer in examples:
-        history.append({"role": "user", "content": question})
-        print("Sent", history)
-        history.append({"role": "assistant", "content": answer})
-        print("Received", answer)
+    """Show the context boundary: a filename alone gives the model zero file access."""
+    csv_path = HERE / "tickets.csv"
+    csv_text = csv_path.read_text(encoding="utf-8")
+    exact_avg = actual_ticket_average(csv_path)
+
+    print("=== Request A: Filename only (no file contents sent) ===")
+    print("  user: What is the average time per ticket in tickets.csv?")
+    print("  -> Without the file, the model can only guess (same guess every time at temperature=0).")
+
+    print("\n=== Request B: File contents pasted into prompt ===")
+    first_lines = "\n".join(csv_text.splitlines()[:4])
+    print("  user: What is the average time per ticket?\n" + first_lines + "\n  ...")
+    print(f"  -> Exact average computed by Python: {exact_avg} hours")
+    # Even when the CSV is in context, Python arithmetic is exact and reliable.
 
 
 def live():
-    """Keep one short conversation in memory without writing customer text to disk."""
-    # Read this week's ignored .env file. Existing terminal settings take priority.
-    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
-    client = OpenAI(base_url=os.environ["MODEL_URL"], api_key=os.environ["MODEL_KEY"],
-                    timeout=45, max_retries=0)
-    model = os.environ["MODEL_NAME"]
+    """Interactive multi-turn chatbot showing how history grows and resets with /new."""
+    try:
+        from openai import APIError, OpenAI
+    except ModuleNotFoundError:
+        raise SystemExit(
+            "Missing Week 5 packages. Activate week5/.venv or run: "
+            "python -m pip install -r week5/requirements.txt"
+        ) from None
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from model_settings import connection
+
+    settings = connection()
+    client = OpenAI(
+        base_url=settings["MODEL_URL"],
+        api_key=settings["MODEL_KEY"],
+        timeout=45,
+        max_retries=0,
+    )
+    model = settings["MODEL_NAME"]
     history = new_chat()
-    print("Live model. Use fictional data only. Type /new or /quit.")
+    print("\nInteractive chatbot ready. Type /new to clear memory or /quit to stop.")
+
     while True:
         question = input("You > ").strip()
         if question == "/quit":
             break
         if question == "/new":
             history = new_chat()
+            print("(Memory cleared.)")
             continue
         if not question:
             continue
 
-        # Build a candidate turn first. A failed call must not pollute history.
-        user = {"role": "user", "content": question}
-        reply = client.chat.completions.create(
-            model=model, messages=history + [user], temperature=0, max_tokens=128,
-        )
-        if not reply.choices:
-            print("No answer available.")
-            continue
-        first = reply.choices[0]
-        answer = first.message.content
-        if first.finish_reason != "stop" or not answer:
-            print("No complete reply. Please try again.")
+        user_turn = {"role": "user", "content": question}
+        try:
+            reply = client.chat.completions.create(
+                model=model,
+                messages=history + [user_turn],
+                temperature=0,
+                max_tokens=160,
+            )
+        except APIError as error:
+            status = getattr(error, "status_code", "unreachable")
+            raise SystemExit(f"Request failed ({status}). See week5/LIVE.md.") from None
+
+        if not reply.choices or reply.choices[0].finish_reason != "stop":
+            print("No complete reply. Try again.")
             continue
 
+        answer = reply.choices[0].message.content or ""
         print("Assistant >", answer)
-        history.append(user)
+        # Only append completed turns so failed calls never pollute history.
+        history.append(user_turn)
         history.append({"role": "assistant", "content": answer})
-        # Each turn uses more tokens. Try /new before changing customers.
+        if reply.usage:
+            print(f"  [turns={len(history)} | prompt_tokens={reply.usage.prompt_tokens}]")
 
 
 if __name__ == "__main__":
     demo_1()
-    if "--live" in sys.argv:
-        try:
-            live()
-        except KeyError as error:
-            raise SystemExit(f"Missing {error}. See week5/.env.example.") from None
-        except APIError:
-            raise SystemExit("Model call failed. Check the server, settings and access.") from None
+    if "--gemini" in sys.argv or "--live" in sys.argv:
+        live()

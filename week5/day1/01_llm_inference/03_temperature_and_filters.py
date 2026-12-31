@@ -1,62 +1,73 @@
-"""Week 5 · What changes the choices available to a model?
+"""Week 5 · How temperature, top-k and top-p reshape token choices.
 
 Run from the repository root
     python week5/day1/01_llm_inference/03_temperature_and_filters.py
 
-Keep the three illustrative starting chances fixed. Try one control at a time.
+Same prompt: "Pick a random number between 1 and 10. Reply with the number only."
+Temperature controls consistency, not truth. At 0, a wrong favorite is wrong every time.
 """
 
-# Our choices are already sorted from most likely to least likely.
-CHANCES = {"late": 0.60, "cold": 0.25, "today": 0.15}
+import random
+
+# Simplified starting odds for our three top candidate digits (sorted high to low).
+CHANCES = {"7": 0.60, "3": 0.25, "4": 0.15}
 
 
 def adjust_temperature(temperature):
-    """Rescale the three chances and return a fresh set that sums to one."""
+    """Rescale the candidate odds and return a fresh set summing to 1."""
     if temperature <= 0:
         raise ValueError("Use a positive temperature. Show greedy selection separately.")
 
-    # At 0.5, 1 / 0.5 = 2. The ** operator raises a number to a power.
-    # Late gets 0.60 ** 2 = 0.36. The new weights sum to 0.445.
-    weights = {}
-    for word, chance in CHANCES.items():
-        weights[word] = chance ** (1 / temperature)
-
-    # Dividing each weight by the same total restores a full 100%.
-    # Late now gets 0.36 / 0.445, about 80.9% of the next draws.
+    # At 0.5, 1 / 0.5 = 2. "7" gets 0.60 ** 2 = 0.36. Total weight = 0.445.
+    # Rescaling gives "7" -> 0.36 / 0.445 ≈ 80.9%.
+    weights = {token: prob ** (1 / temperature) for token, prob in CHANCES.items()}
     total = sum(weights.values())
-    adjusted = {}
-    for word, weight in weights.items():
-        adjusted[word] = weight / total
-    return adjusted
+    return {token: weight / total for token, weight in weights.items()}
 
 
 def demo_1():
-    """Compare concentration while keeping the prompt and candidates unchanged."""
+    """Compare how sharply the odds concentrate across three temperatures."""
     for temperature in [1, 0.5, 2]:
         print("Temperature", temperature)
-        for word, chance in adjust_temperature(temperature).items():
-            print(word, f"{chance:.1%}")  # Round only for display.
+        for token, prob in adjust_temperature(temperature).items():
+            print(f"  {token!r}: {prob:.1%}")
 
 
 def demo_2():
-    """Compare a fixed number of choices with a probability threshold."""
-    # Top-k keeps the first k words from our sorted list.
-    print("Top-k of 2", list(CHANCES)[:2])
-
-    # Top-p stops as soon as the running sum reaches the requested fraction.
+    """Compare top-k (a count) with top-p (a cumulative probability threshold)."""
+    print("Top-k = 2 keeps:", list(CHANCES)[:2])
     for threshold in [0.8, 0.5]:
         kept = []
-        total = 0
-        for word, chance in CHANCES.items():
-            kept.append(word)
-            total += chance
+        total = 0.0
+        for token, prob in CHANCES.items():
+            kept.append(token)
+            total += prob
             if total >= threshold:
                 break
-        print("Top-p", threshold, "keeps", kept)
-        print("New chance for late", f"{CHANCES['late'] / total:.1%}")
-    # Removing choices cannot establish whether an order really arrived late.
+        print(f"Top-p = {threshold} keeps: {kept} (new chance for '7': {CHANCES['7'] / total:.1%})")
+
+
+def demo_3():
+    """Ask 10 times under each setting and tally the answers."""
+    rng = random.Random(7)
+    settings = [
+        ("temperature=0 (greedy)", {"7": 1.0}),
+        ("temperature=1.5", adjust_temperature(1.5)),
+        ("temperature=1.5, top_k=2", {"7": 0.68, "3": 0.32}),
+        ("temperature=1.5, top_p=0.5", {"7": 1.0}),
+    ]
+    for label, probs in settings:
+        tokens = list(probs.keys())
+        weights = list(probs.values())
+        counts = {}
+        for _ in range(10):
+            pick = rng.choices(tokens, weights=weights, k=1)[0]
+            counts[pick] = counts.get(pick, 0) + 1
+        tally = "  ".join(f"{tok} x{n}" for tok, n in sorted(counts.items(), key=lambda item: -item[1]))
+        print(f"{label:28} -> {tally}")
 
 
 if __name__ == "__main__":
     demo_1()
     demo_2()
+    demo_3()

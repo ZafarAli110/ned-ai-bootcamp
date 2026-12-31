@@ -49,7 +49,7 @@ In another terminal, enter the same folder and activate the same environment. Ru
 ## What does the service need to do?
 
 1. Accept a message. Reject blank text before asking a provider. Keep the customer's words separate from the system rules.
-2. Replace the preview in analyze. The supplied `await ask_once(source, rules, seconds)` returns a finish reason and text. The async function can pause while waiting for a reply. Pass only the time left. Begin with the saved cases in replay mode.
+2. Replace the preview in analyze. The supplied `ask_once(source, rules, seconds)` returns a finish reason and text. Pass only the time left. Begin with the saved cases in replay mode.
 3. Validate a completed reply. Require order_id as a digit string or null, category as delivery, food_quality or other, refund_requested as a real boolean and summary as nonblank text. Reject extra keys. A delay takes priority over cold food.
 4. Verify the exact digits after #. A missing number on both sides is allowed. Stop on an invented, conflicting or ambiguous number. Python adds requires_human_review for missing numbers or affirmative refund requests. Never let the model supply that flag.
 5. Return five fields through the API. On failure clear any previous ticket. Use 422 for blank input, 502 for an unsafe or unusable reply, 503 for unavailable service and 504 for timeout. Count at most two provider calls across all retries. Use one overall deadline. The classroom example uses eight seconds. Stop immediately on a mismatched ID.

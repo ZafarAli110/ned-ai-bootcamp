@@ -5,22 +5,19 @@ Run from the repository root
 
 Default replies are illustrative fixtures, not measured model performance.
 Add --live to run ten calls after setup. Grade the CSV by hand.
+Choose --live for the configured server or --gemini for Google. See week5/LIVE.md.
 """
 
 import csv
 import json
-import os
 import sys
 from datetime import datetime
 from pathlib import Path
 
-from dotenv import load_dotenv
-from openai import APIError, OpenAI
-
 HERE = Path(__file__).resolve().parent
 
 
-def generate(client, model, prompt, message):
+def generate(client, model, prompt, message, api_error):
     """Send one isolated case without any earlier customer history."""
     try:
         reply = client.chat.completions.create(
@@ -28,8 +25,10 @@ def generate(client, model, prompt, message):
             messages=[{"role": "system", "content": prompt},
                       {"role": "user", "content": message}],
         )
-    except APIError:
-        return "error", "Call failed. Check access or provider settings."
+    except api_error as error:
+        # Stop the batch on a service error so we do not spend the remaining quota.
+        status = getattr(error, "status_code", "unreachable")
+        raise SystemExit(f"Batch stopped ({status}). See week5/LIVE.md.") from None
     if not reply.choices:
         return "empty", ""
     # Keep a cutoff visible for diagnosis. Never pass it on as a completed ticket.
@@ -42,10 +41,22 @@ def main():
     cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
     model = "illustrative replay"
     client = None
-    if "--live" in sys.argv:
-        load_dotenv(HERE.parents[1] / ".env")
-        model = os.environ["MODEL_NAME"]
-        client = OpenAI(base_url=os.environ["MODEL_URL"], api_key=os.environ["MODEL_KEY"],
+    api_error = Exception
+    if "--live" in sys.argv or "--gemini" in sys.argv:
+        try:
+            from openai import APIError, OpenAI
+        except ModuleNotFoundError:
+            raise SystemExit(
+                "Missing Week 5 packages. Activate week5/.venv or run: "
+                "python -m pip install -r week5/requirements.txt"
+            ) from None
+        api_error = APIError
+        # Find the shared connection settings in week5 when run from any folder.
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from model_settings import connection
+        settings = connection()
+        model = settings["MODEL_NAME"]
+        client = OpenAI(base_url=settings["MODEL_URL"], api_key=settings["MODEL_KEY"],
                         timeout=45, max_retries=0)
 
     # Use a new filename so a second run preserves the previous evidence.
@@ -67,7 +78,7 @@ def main():
                     if version == "v2":
                         answer = json.dumps(answer)
                 else:
-                    reason, answer = generate(client, model, prompt, case["message"])
+                    reason, answer = generate(client, model, prompt, case["message"], api_error)
                 print(model, version, case["case_id"], reason, answer)
                 # Treat model text as data even if it looks like a spreadsheet formula.
                 if answer.lstrip().startswith(("=", "+", "-", "@")):

@@ -15,11 +15,13 @@ function showLesson() {
   window.scrollTo(0, 0);
 }
 
-// Observed Qwen pieces, with visible spaces so students can distinguish the IDs.
+// Observed BPE pieces from bundled pythia-14m tokenizer, with visible spaces.
 const pieces = [
-  ["der · 1071", "␣se · 500", "␣a · 264", "ya · 7509"],
-  ["late · 4913"], ["late · 4913", "! · 0"],
-  ["My · 4888", "␣order · 1906", "␣arrived · 11136", "␣late · 3200", ". · 13"]
+  ["un · 328", "belie · 21002", "vable · 17254"],
+  ["Chat · 33731", "G · 40", "PT · 5736", "! · 2"],
+  ["100 · 2313", ", · 13", "000 · 933"],
+  ["def · 1545", "␣greet · 16524", "(): · 14850"],
+  ["Pick · 36942", "␣a · 247", "␣random · 3632", "␣number · 1180", ". · 15"]
 ];
 
 function budget() {
@@ -41,7 +43,7 @@ function budget() {
   element("remaining").textContent = free + " tokens available. " + status;
 }
 
-const words = ["late", "cold", "today"];
+const words = ["7", "3", "4"];
 function probabilities() {
   const temperature = Number(element("heat").value);
   const weights = [0.6, 0.25, 0.15].map(p => p ** (1 / temperature));
@@ -83,7 +85,7 @@ function sampling() {
   const number = Number(element("ticket").value);
   element("number").textContent = number;
   // Use the midpoint of each numbered ticket so 60 lands before the 60% boundary.
-  element("word").textContent = "My order arrived " + words[choose(chances, (number - 0.5) / 100)];
+  element("word").textContent = "Picked digit -> " + words[choose(chances, (number - 0.5) / 100)];
   element("counts").textContent = "";
 }
 
@@ -96,9 +98,9 @@ element("draw").onclick = () => {
 
 function messages() {
   const include = element("prior").checked;
-  const previous = "User · My order is #4821.\nAssistant · I see order #4821.\n";
-  element("sent").textContent = (include ? previous : "") + "User · Which order?";
-  element("evidence").textContent = include ? "The request contains 4821." : "No number appears in the request.";
+  const previous = "User · My name is Zafar.\nAssistant · Nice to meet you, Zafar.\n";
+  element("sent").textContent = (include ? previous : "") + "User · What is my name?";
+  element("evidence").textContent = include ? "The request contains the name Zafar." : "No name appears in the request.";
 }
 
 const checks = [...document.querySelectorAll("#checks input")];

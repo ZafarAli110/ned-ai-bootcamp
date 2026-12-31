@@ -1,11 +1,10 @@
-# Lab 3 · Repair the second turn
+# Lab 3 · Broken memory -> fixed chatbot (+ context boundary)
 
-12:30 PM to 1:00 PM. Read the [history example](03_conversation_history.py) before opening a blank file named client.py.
+12:30 PM to 1:00 PM. Goal: see with your own eyes why chatbot "memory" is just a Python list, and why LLMs cannot read files you did not send.
 
-1. Trace the first choice of the [single request](01_first_request.py). Predict which field contains the reply. Complete the two TODOs in practice() in the history example and uncomment its call.
-2. Send or print “Which order?” by itself. Then start a separate list with “My order is #4821.” Keep the system instruction fixed.
-3. # TODO Append an assistant message containing the first reply. # TODO Append the second user question. Compare what each request actually contains.
-4. Repeat from scratch with a fresh fictional number. Save both lists and compare input tokens if available.
-5. Run the [chatbot](05_mini_chatbot.py). With live access type /new between customers. Which facts disappeared?
+1. Run [03_conversation_history.py](03_conversation_history.py) (add `--gemini` if configured). Compare the output of `"No history"` vs. `"With history"` and notice how `prompt_tokens` grows.
+2. Uncomment `practice()` in `03_conversation_history.py`. # TODO Append the assistant reply and follow-up `"What is my name?"`, then run again to inspect the full message list.
+3. Run [05_mini_chatbot.py](05_mini_chatbot.py) with `--gemini`. Tell the bot your name, ask `"What is my name?"`, watch `prompt_tokens` rise on each turn, then type `/new` and ask `"What is my name?"` again.
+4. Inspect `demo_1()` in `05_mini_chatbot.py`: why can a model not answer `"What is the average time per ticket in tickets.csv?"` from a filename alone? Compare against Python's exact `11.2 hours`.
 
-Record a short SupportIQ brief. Name the input, four expected fields and two prohibited behaviors. Explain how you would tell an unsupported guess from a fact.
+Note down two rules for any LLM app you build: (1) when to clear conversation history, and (2) when to compute numbers in Python instead of asking the model.

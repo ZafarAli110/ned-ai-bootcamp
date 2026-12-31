@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from dotenv import dotenv_values
-from openai import AsyncOpenAI
+from openai import OpenAI
 
 HERE = Path(__file__).resolve().parent
 CASES = json.loads((HERE / "fixtures.json").read_text(encoding="utf-8"))
@@ -20,7 +20,7 @@ class Unavailable(Exception):
     """The current configuration cannot answer this request."""
 
 
-async def ask_once(source, rules, seconds):
+def ask_once(source, rules, seconds):
     """Return a finish reason and text from one replay or compatible live call."""
     # In replay mode we use only the matching input. No actual inference occurs.
     if MODE == "replay":
@@ -29,18 +29,28 @@ async def ask_once(source, rules, seconds):
                 return "stop", json.dumps(case["reply"])
         raise Unavailable("No matching recording")
 
-    if MODE != "live":
+    # Keep the Google key separate from the laptop's connection settings.
+    if MODE == "gemini":
+        key = SETTINGS.get("GEMINI_API_KEY")
+        if not key or not key.strip():
+            raise Unavailable("Missing Gemini key")
+        url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+        model = "gemini-3.1-flash-lite"
+    elif MODE == "live":
+        for name in ["MODEL_URL", "MODEL_KEY", "MODEL_NAME"]:
+            if not SETTINGS.get(name):
+                raise Unavailable("Missing model setting")
+        url = SETTINGS["MODEL_URL"]
+        key = SETTINGS["MODEL_KEY"]
+        model = SETTINGS["MODEL_NAME"]
+    else:
         raise Unavailable("Unknown mode")
-    for key in ["MODEL_URL", "MODEL_KEY", "MODEL_NAME"]:
-        if not SETTINGS.get(key):
-            raise Unavailable("Missing model setting")
 
-    # async lets the API stop waiting at its deadline. await means we need the
-    # returned value before continuing. The SDK must not retry behind our backs.
-    async with AsyncOpenAI(base_url=SETTINGS["MODEL_URL"], api_key=SETTINGS["MODEL_KEY"],
-                           timeout=seconds, max_retries=0) as client:
-        reply = await client.chat.completions.create(
-            model=SETTINGS["MODEL_NAME"], temperature=0, max_tokens=200,
+    # Keep automatic retries off so your app counts every attempt against the deadline.
+    with OpenAI(base_url=url, api_key=key.strip(),
+                timeout=seconds, max_retries=0) as client:
+        reply = client.chat.completions.create(
+            model=model, temperature=0, max_tokens=200,
             messages=[{"role": "system", "content": rules},
                       {"role": "user", "content": source}],
         )
@@ -54,10 +64,10 @@ async def ask_once(source, rules, seconds):
 RULES = "Draft a ticket."
 
 
-async def analyze(source):
+def analyze(source):
     """Show a transport preview until the team implements the ticket checks."""
     # TODO Replace RULES with a constrained prompt. Keep customer text separate.
-    # TODO Replace this preview with a call to await ask_once(source, RULES, seconds).
+    # TODO Replace this preview with a call to ask_once(source, RULES, seconds).
     # Reject a cutoff before reading JSON. Validate with the schema in schemas.py.
     # TODO Check IDs against the source and calculate review in Python.
     # TODO Allow at most two attempts within one deadline. Stop on a mismatch.

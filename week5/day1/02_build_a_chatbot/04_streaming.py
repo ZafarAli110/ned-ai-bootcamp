@@ -1,72 +1,88 @@
-"""Week 5 · What if we receive half an answer?
+"""Week 5 · Streaming: receive an answer piece by piece as decoding happens.
 
-Run from the repository root
-    python week5/day1/02_build_a_chatbot/04_streaming.py
+Run from the repository root:
+    python week5/day1/02_build_a_chatbot/04_streaming.py           # offline replay
+    python week5/day1/02_build_a_chatbot/04_streaming.py --gemini  # Gemini free tier
+    python week5/day1/02_build_a_chatbot/04_streaming.py --live    # optional local Qwen
 
-A stream sends pieces while generation continues. Use --live for a real stream.
+A stream sends chunks while the model writes each token. Always check finish_reason.
 """
 
-import os
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-from openai import APIError, OpenAI
+CAT_PROMPT = "Describe a cat in three sentences."
 
 
 def inspect_parts(parts, reason):
-    """Keep partial text away from the application until the stream ends safely."""
-    # A chunk may contain several characters. It need not correspond to one token.
+    """Combine streamed chunks and reject incomplete or empty responses."""
     combined = "".join(parts)
-    print("Received pieces", parts)
-    print("Finish reason", reason)
+    print("Received pieces:", parts)
+    print("finish_reason:", reason)
     if reason != "stop" or not combined.strip():
-        print("Incomplete or empty. Ask staff to review.")
+        print("Incomplete or empty. Do not treat this as a finished answer.")
         return None
     return combined
 
 
 def demo_1():
-    """Compare a complete answer with a cutoff and a lost connection."""
-    print("Illustrative chunks")
-    print(inspect_parts(["48", "21"], "stop"))
-    print(inspect_parts(["48"], "length"))
-    print(inspect_parts(["48"], None))
+    """Compare a complete stream with a length cutoff and a dropped stream."""
+    print("Illustrative chunks for:", CAT_PROMPT)
+    print("Result:", inspect_parts(["Cats ", "love warm ", "sunny spots."], "stop"))
+    print("Result:", inspect_parts(["Cats ", "love"], "length"))
+    print("Result:", inspect_parts(["Cats ", "love"], None))
 
 
 def live():
-    """Read text and the finish reason from separate events when needed."""
-    # Read this week's ignored .env file. Existing terminal settings take priority.
-    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
-    client = OpenAI(base_url=os.environ["MODEL_URL"], api_key=os.environ["MODEL_KEY"],
-                    timeout=45, max_retries=0)
-    model = os.environ["MODEL_NAME"]
-    stream = client.chat.completions.create(
-        model=model, stream=True, temperature=0, max_tokens=16,
-        messages=[{"role": "user", "content": "Reply with only the digits in order #4821."}],
+    """Stream tokens live and check the final finish_reason."""
+    try:
+        from openai import APIError, OpenAI
+    except ModuleNotFoundError:
+        raise SystemExit(
+            "Missing Week 5 packages. Activate week5/.venv or run: "
+            "python -m pip install -r week5/requirements.txt"
+        ) from None
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from model_settings import connection
+
+    settings = connection()
+    client = OpenAI(
+        base_url=settings["MODEL_URL"],
+        api_key=settings["MODEL_KEY"],
+        timeout=45,
+        max_retries=0,
     )
+    model = settings["MODEL_NAME"]
     parts = []
     reason = None
-    for event in stream:
-        if not event.choices:
-            continue  # Some events carry usage information alone.
-        first = event.choices[0]
-        if first.delta.content:
-            # delta means the new piece since the previous event.
-            parts.append(first.delta.content)
-        if first.finish_reason:
-            reason = first.finish_reason
+    try:
+        stream = client.chat.completions.create(
+            model=model,
+            stream=True,
+            temperature=0.3,
+            max_tokens=100,
+            messages=[{"role": "user", "content": CAT_PROMPT}],
+        )
+        print("Streaming -> ", end="", flush=True)
+        for event in stream:
+            if not event.choices:
+                continue
+            first = event.choices[0]
+            if first.delta.content:
+                print(first.delta.content, end="", flush=True)
+                parts.append(first.delta.content)
+            if first.finish_reason:
+                reason = first.finish_reason
+        print()
+    except APIError as error:
+        status = getattr(error, "status_code", "unreachable")
+        raise SystemExit(f"Request failed ({status}). See week5/LIVE.md.") from None
 
-    text = inspect_parts(parts, reason)
-    print("Complete and supported by the source?", text == "4821")
+    inspect_parts(parts, reason)
 
 
 if __name__ == "__main__":
     demo_1()
-    if "--live" in sys.argv:
-        try:
-            live()
-        except KeyError as error:
-            raise SystemExit(f"Missing {error}. See week5/.env.example.") from None
-        except APIError:
-            raise SystemExit("Model call failed. Check the server, settings and access.") from None
+    if "--gemini" in sys.argv or "--live" in sys.argv:
+        live()

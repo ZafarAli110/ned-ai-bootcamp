@@ -44,31 +44,33 @@ def test_standalone(script, tmp_path):
 
 
 def test_tokens():
-    """Spaces and punctuation must survive the tokenizer example."""
+    """Verify real BPE subword pieces reconstruct each example string."""
     pieces = lesson("01_words_to_tokens.py")["PIECES"]
     for source, tokens in pieces.items():
         assert "".join(piece for piece, token_id in tokens) == source
-    assert pieces["late!"][-1] == ("!", 0)
+    assert pieces["ChatGPT!"][-1] == ("!", 2)
 
 
 def test_sampling():
-    """Verify all 100 draws and the temperature calculation on the slides."""
+    """Verify all 100 draws and the temperature calculation for 7 / 3 / 4."""
     choose = lesson("02_next_token.py")["choose"]
     draws = [choose(number) for number in range(1, 101)]
-    assert draws == ["late"] * 60 + ["cold"] * 25 + ["today"] * 15
+    assert draws == ["7"] * 60 + ["3"] * 25 + ["4"] * 15
     adjust = lesson("03_temperature_and_filters.py")["adjust_temperature"]
-    assert adjust(0.5)["late"] == pytest.approx(0.36 / 0.445)
+    assert adjust(0.5)["7"] == pytest.approx(0.36 / 0.445)
     assert sum(adjust(2).values()) == pytest.approx(1)
 
 
 def test_cost_and_stream():
-    """Verify illustrative pricing and reject incomplete streams."""
+    """Verify illustrative pricing, incomplete stream rejection, and tickets.csv average."""
     cost = lesson("02_cost_and_latency.py")["estimate_dollars"]
     assert cost(100, 25) == pytest.approx(0.0002)
     inspect = lesson("04_streaming.py")["inspect_parts"]
-    assert inspect(["48", "21"], "stop") == "4821"
-    assert inspect(["48"], "length") is None
-    assert inspect(["48"], None) is None
+    assert inspect(["Cats ", "nap."], "stop") == "Cats nap."
+    assert inspect(["Cats "], "length") is None
+    assert inspect(["Cats "], None) is None
+    avg_fn = lesson("05_mini_chatbot.py")["actual_ticket_average"]
+    assert avg_fn(DAY / "02_build_a_chatbot/tickets.csv") == 11.2
 
 
 @pytest.fixture

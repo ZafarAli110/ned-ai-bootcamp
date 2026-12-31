@@ -10,10 +10,10 @@ app = FastAPI(title="SupportIQ · Starter preview")
 
 # TODO Require the team's five-field Response after replacing the preview.
 @app.post("/analyze")
-async def submit(body: Complaint):
+def submit(body: Complaint):
     """Demonstrate the route from form to service without releasing any draft."""
     try:
-        return await analyze(body.message)
+        return analyze(body.message)
     except Unavailable:
         raise HTTPException(503, "No recording available.") from None
     # TODO Map a rejected draft, busy provider and timeout to safe responses.

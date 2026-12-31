@@ -1,14 +1,16 @@
-# Lab 2 · Choose a provider
+# Lab 2 · First Gemini call & system roles
 
-11:25 AM to 11:45 AM. Use the question from [01_first_request.py](01_first_request.py).
+11:25 AM to 11:45 AM. Run with `--gemini` (or omit the flag for offline replay). See [LIVE.md](../../LIVE.md) for key setup.
 
-1. Predict the effect of changing only the cap from 2 to 16. Run the script. Add `--live` with an approved endpoint. For replay use the cap records from Lab 1.
-2. # TODO Write a small cost function from a blank file. Use $1 per million input tokens and $4 per million output tokens for practice. Check 100 input and 25 output tokens against the worked script.
-3. If provisioned, repeat on the hosted deployment. Record any settings you could not hold fixed. Mark replays clearly and leave unavailable measurements blank.
+1. Run [01_first_request.py](01_first_request.py) offline first, then with `--gemini`. Inspect `finish_reason`, elapsed seconds, and input/output token counts.
+2. Compare the three system roles on `"Should I store passwords in my database?"`: generic helper, 2-sentence security reviewer, and `YES` / `NO` only.
+3. # TODO Write a small Python function `estimate_cost(in_tok, out_tok)` using fictional rates (`$1` per 1M input, `$4` per 1M output). Verify `100` input + `25` output equals `$0.0002`.
+4. Record your observations below. Mark any replay lines clearly.
 
-| Model and mode | Cap | Text and finish | Seconds | Input tokens | Output tokens | Estimated dollars | Error observed |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| | 2 | | | | | | |
-| | 16 | | | | | | |
+| System role | Reply snippet | Tokens (in / out) | Latency (s) |
+| --- | --- | --- | --- |
+| Generic helper | | | |
+| Security reviewer | | | |
+| Strict binary | | | |
 
-Submit four sentences about accuracy, latency, cost and where customer text travels. Explain why different hardware and models can change the comparison.
+Write two sentences on when you would pick Gemini (hosted API) vs. local Qwen (open weights on your laptop).

@@ -5,16 +5,13 @@ Run from the repository root
 
 The parser works offline. With --live the second path requests a schema from
 an endpoint that supports it. The shop must check the source on both paths.
+Choose --live for the configured server or --gemini for Google. See week5/LIVE.md.
 """
 
-import os
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
 from langchain_core.output_parsers import PydanticOutputParser
-from langchain_openai import ChatOpenAI
-from openai import APIError
 from pydantic import ValidationError
 
 from ticket import Ticket, needs_review
@@ -36,10 +33,22 @@ def demo_1():
 
 def live():
     """Request a Ticket directly and inspect it without parsing the object twice."""
-    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    try:
+        from langchain_openai import ChatOpenAI
+        from openai import APIError
+    except ModuleNotFoundError:
+        raise SystemExit(
+            "Missing Week 5 packages. Activate week5/.venv or run: "
+            "python -m pip install -r week5/requirements.txt"
+        ) from None
+
+    # Find the shared connection settings in week5 when run from any folder.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from model_settings import connection
+    settings = connection()
     chat = ChatOpenAI(
-        model=os.environ["MODEL_NAME"], base_url=os.environ["MODEL_URL"],
-        api_key=os.environ["MODEL_KEY"], temperature=0, timeout=45, max_retries=0,
+        model=settings["MODEL_NAME"], base_url=settings["MODEL_URL"],
+        api_key=settings["MODEL_KEY"], temperature=0, timeout=45, max_retries=0,
     )
     # JSON mode asks for readable JSON. Schema mode also specifies field rules.
     extract = chat.with_structured_output(Ticket, method="json_schema")
@@ -47,7 +56,13 @@ def live():
         "Cold food means food_quality. Use null for a missing ID. "
         "Only an explicit refund request counts. Summarize the facts."
     )
-    result = extract.invoke([("system", instructions), ("human", SOURCE)])
+    try:
+        result = extract.invoke([("system", instructions), ("human", SOURCE)])
+    except APIError as error:
+        status = getattr(error, "status_code", "unreachable")
+        raise SystemExit(f"Request failed ({status}). See week5/LIVE.md.") from None
+    except (ValidationError, ValueError):
+        raise SystemExit("No verified result. Check schema support and the input.") from None
     if not isinstance(result, Ticket):
         print("No ticket. Ask staff to review.")
         return
@@ -58,10 +73,5 @@ def live():
 
 if __name__ == "__main__":
     demo_1()
-    if "--live" in sys.argv:
-        try:
-            live()
-        except KeyError as error:
-            raise SystemExit(f"Missing {error}. See week5/.env.example.") from None
-        except (APIError, ValidationError, ValueError):
-            raise SystemExit("No verified result. Check schema support and the input.") from None
+    if "--live" in sys.argv or "--gemini" in sys.argv:
+        live()
