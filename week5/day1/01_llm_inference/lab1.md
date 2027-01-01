@@ -1,11 +1,33 @@
-# Lab 1 · Tokens, sampling and stopping
+# Lab 1 · Tokens, Real Odds & Stopping Rules
 
-10:15 AM to 10:30 AM. Runs completely offline with standard Python.
+**Purpose:** See inside one real LLM call by inspecting Qwen subword pieces, live next-token probabilities, sampling settings, and `finish_reason` cutoffs. You leave able to explain why replies truncate or vary across runs.
+**Mini App:** `streamlit run week5/day1/01_llm_inference/app.py`
+**Time:** 10:15 AM to 10:30 AM
 
-1. On paper subtract 18 instruction tokens, 50 history tokens and 20 question tokens from 128. Predict whether a 50-token reply fits, then check the [budget control](../../../playground/llm/index.html#tokens).
-2. Run [01_words_to_tokens.py](01_words_to_tokens.py). Which input splits into the most tokens per word?
-3. Run [03_temperature_and_filters.py](03_temperature_and_filters.py). Predict what happens to `"7"` when you change `temperature` from `1` to `0.5`, then verify against the output.
-4. In [04_mini_reply_budget.py](04_mini_reply_budget.py), inspect all three stop results for `"Describe a cat in three sentences."`.
-5. # TODO Add a fourth entry to `runs` simulating `max_tokens=3` and print a warning whenever `finish_reason != "stop"`.
+Start **Local Qwen** first (see [LIVE.md](../../LIVE.md)). If your laptop cannot run `llama-server`, switch the Streamlit sidebar to **Gemini API** or **Offline Snapshot**, and pass `--gemini` to `03_sampling_and_stopping.py`.
+
+## Steps
+
+0. **Start Local Qwen in Terminal 1** (leave it running). Install `llama.cpp` once if missing: macOS `brew install llama.cpp` | Windows `winget install ggml.llamacpp` | [Download llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases).
+
+   ```bash
+   llama-server -hf unsloth/Qwen3.5-4B-GGUF:Q4_K_M --host 127.0.0.1 --port 8080 --alias qwen-local -c 4096 --jinja --chat-template-kwargs '{"enable_thinking":false}'
+   ```
+
+1. Open the Chapter 1 mini-app (`1. Tokens` tab). Compare `Jacob` vs `Zafar`, `unbelievable`, `ChatGPT!`, and an Urdu sentence. Note how many tokens and chars/token each produces.
+2. Open `3. Odds & 10 Tries`. Click **Load first-token odds** on `"Pick a random number between 1 and 10."` (uses real Qwen `logprobs` when local). Move `top_k`, `top_p`, and `temperature` and watch which candidates survive.
+3. Click **Ask 10 times** at `temperature=0`, then at `temperature=1.5`. Record the tally for both runs.
+4. Open `2. Ask & Stop`. Ask `"Describe a cat in three sentences."` with `max_tokens=8`, then with `stop=["."]`, then with `max_tokens=120`. Confirm when `finish_reason` is `"length"` vs `"stop"`.
+5. Run the real LLM Python scripts:
+
+   ```bash
+   python week5/day1/01_llm_inference/01_tokenize.py
+   python week5/day1/01_llm_inference/02_next_token_odds.py
+   python week5/day1/01_llm_inference/03_sampling_and_stopping.py
+   ```
+
+6. **# TODO:** In `03_sampling_and_stopping.py`, add a fourth stop test `("max_tokens=3", {"max_tokens": 3})` and confirm your code labels it `TRUNCATED`.
+
+## Check before break
 
 Write one sentence explaining why `temperature=0` guarantees consistency, not correctness.

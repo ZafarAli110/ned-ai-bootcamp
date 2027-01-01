@@ -1,10 +1,10 @@
-# Lab 6 · Break one check at a time
+# Lab 6 · Break the 3-Layer Ticket Checker
 
-4:25 PM to 4:45 PM. B says “My biryani was cold.” Write a JSON draft with the category, missing number, request status and summary. Compare it with [the example](01_json.py).
+**Purpose:** Verify which layer stops truncation, bad syntax, bad types, extra keys, and fake IDs, then lock the guard with `pytest`.
+**Mini App:** `streamlit run week5/day1/04_structured_outputs/app.py`
+**Time:** 4:25 PM to 4:45 PM
 
-1. Predict the first failed check. Change one thing at a time, restoring the record before the next change.
-2. Remove the last brace. Remove category. Quote the boolean. Invent an order number. Add a field named refund_approved.
-3. # TODO Write one pytest test in a new file beside ticket.py. Use a fresh fictional message. Assert that the check rejects the wrong number. Run your test with `python -m pytest` followed by its path.
-4. In [the mini-project](04_mini_ticket_checker.py) supply two bad replies and then a good one. How many attempts should the program use?
-
-Bring one accepted record, a failed example and your test to Sunday. Explain why a correct shape cannot guarantee truthful text.
+1. In the app (`Inject fault`), predict the failing layer for all 6 fault variants on Case A.
+2. Switch to `Live model` and inspect a real Local Qwen or Gemini reply.
+3. Run `ticket.py`, `01_validate_ticket.py`, and `02_live_extraction.py` (add `--gemini` or `--offline`).
+4. **# TODO:** Write one `pytest` test beside `ticket.py` asserting `needs_review()` raises `ValueError` for a wrong order ID.

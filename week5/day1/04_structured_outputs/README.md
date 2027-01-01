@@ -1,10 +1,13 @@
-# 4 · Which answers can Python use?
+# Chapter 4 · 3-Layer Ticket Validation
 
-1. [JSON](01_json.py) turns text into a dictionary. Predict what changes if a closing brace is missing.
-2. [Ticket rules](ticket.py) define a schema, the allowed fields and types. Run this file directly before importing its class. Compare "0071", "71" and the integer 71.
-3. [Two paths](03_two_output_paths.py) compare parsing a string and requesting a Ticket directly. A supported schema can constrain the shape. It cannot check the facts.
-4. [Mini ticket checker](04_mini_ticket_checker.py) accepts a completed result, tries one correction for a broken shape and stops on an ID mismatch. The second response is a simulation of a new request. Nothing gets paid or sent.
+Validate every model reply in three deterministic layers: **JSON syntax**, **strict Pydantic schema**, and **source `#ID` evidence + Python review flag**.
 
-This exercise recognizes IDs written as # followed by digits. Staff handle unsupported formats, multiple orders and uncertain intent. Even a checked draft needs a factual summary review.
+```bash
+streamlit run week5/day1/04_structured_outputs/app.py
+```
 
-[Try a broken draft](../../../playground/llm/index.html#validation) · [Lab 6](lab6.md) · [Individual exit](exit.md)
+1. [ticket.py](ticket.py): Strict `Ticket` schema and `needs_review()` source check.
+2. [01_validate_ticket.py](01_validate_ticket.py): Fault tests + 2-attempt retry cap (offline).
+3. [02_live_extraction.py](02_live_extraction.py): `PydanticOutputParser` vs live `with_structured_output(Ticket)` (add `--gemini` or `--offline`).
+
+[Lab 6](lab6.md) · [Exit Challenge](exit.md)

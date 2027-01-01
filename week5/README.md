@@ -1,43 +1,46 @@
-# Week 5 · Generative AI and LLM engineering
+# Week 5 · Generative AI and LLM Engineering
 
-A customer writes “Order #4821 came 45 minutes late. My biryani was cold. I want my money back.” What can Python safely put in a support ticket? Start with [Saturday’s lesson map](day1/README.md).
+Start Saturday by running **Local Qwen3.5-4B** (`llama.cpp`) on your own laptop to inspect real tokens, next-token odds, and chat templates, then switch to **Gemini API** using the exact same Python OpenAI client. On Sunday, wrap your validated SupportIQ ticket checker in LangChain, FastAPI, Streamlit, and automated tests.
 
 ## Learning objectives
 
-- Follow Week 4’s next-token prediction through a complete reply. Explain a cutoff using token counts.
-- Inspect the exact messages a program sends. Compare local and hosted inference by quality, wait, cost and privacy.
-- Improve instructions using the same five complaints, keeping unsafe outcomes visible.
-- Read JSON, validate its fields with Pydantic and check the evidence independently.
-- Compare messages by meaning, trace a LangChain pipeline and connect FastAPI to a Streamlit form.
-- Test the application's response to a bad reply, a busy service and a timeout.
+- Inspect real subword tokens, next-token probabilities, sampling settings, and `finish_reason` cutoffs.
+- Call Local Qwen first and Gemini API second, comparing quality, latency, cost, and privacy.
+- Prove LLM APIs are stateless and cannot see local files unless your code sends them.
+- Design structured prompts with few-shot examples and delimiters, and score V1 vs V2 on safety and injection cases.
+- Validate model output in 3 deterministic layers: JSON syntax, Pydantic schema, and source ID evidence.
+- Compare messages by meaning, trace a LangChain pipeline, connect FastAPI to Streamlit, and test failures safely.
 
 ## Where This Learning Applies & What You Can Build
 
-Draft customer tickets, extract meeting tasks and categorize feedback. A language model can summarize varied wording. A fixed Python rule is enough to flag a missing number. Staff alone can decide whether to pay a refund.
+Draft customer tickets, extract meeting actions, and categorize feedback. A language model handles messy wording and flexible summaries. Plain Python rules handle exact ID checks, missing-field flags, and permissions. Staff alone approve refunds.
 
 ## Bigger Picture: AI Engineering & Microsoft Azure AI-103
 
-In Microsoft Foundry, a catalog helps you choose a model. A deployment makes a model available to applications. Its endpoint is the address your program contacts. Use an approved deployment, its supported authentication method and a synthetic message. Compare its answer with the local run and record the differences. Never paste keys into a chat, notebook or repository.
+In Microsoft Foundry, a catalog helps you choose a model, a deployment exposes it under a configured name, and an endpoint is the URL your code calls. It uses the exact same three settings (`MODEL_URL`, `MODEL_NAME`, `MODEL_KEY`) as Local Qwen and Gemini API. Never commit real keys to Git.
 
 ## Weekend flow
 
-| Time | Saturday | Sunday plan |
+| Time | Saturday (4 chapters + 4 mini-apps) | Sunday plan |
 | --- | --- | --- |
-| 9:00 AM to 10:30 AM | Complaints, tokens and sampling | Compare meanings, then build a LangChain workflow |
+| 9:00 AM to 10:30 AM | Ch 1: Inside an LLM + Lab 1 | Compare meanings, then build a LangChain workflow |
 | 10:30 AM to 10:45 AM | Break | Break |
-| 10:45 AM to 12:00 PM | Model access and start of conversation practice | Compare providers and connect a form |
-| 12:00 PM to 1:00 PM | Chat history and streaming | Break until 12:15 PM, then testing |
+| 10:45 AM to 12:00 PM | Ch 2: Local Qwen, Gemini & System Roles + Lab 2 | Compare providers and connect a form |
+| 12:00 PM to 1:00 PM | Ch 2: Stateless Memory, Streaming & `tickets.csv` + Lab 3 | Break until 12:15 PM, then testing |
 | 1:00 PM to 2:00 PM | Lunch and prayer | Lunch and prayer |
-| 2:00 PM to 5:00 PM | Prompts and validation, break from 3:00 PM to 3:15 PM | TA sprint until 4:30 PM, then demos |
+| 2:00 PM to 3:00 PM | Ch 3: SupportIQ Prompts & Templates + Lab 4 | TA sprint (2:00 PM to 4:30 PM) |
+| 3:00 PM to 3:15 PM | Break | TA sprint continues |
+| 3:15 PM to 4:00 PM | Ch 3: Injection, Privacy & V1 vs V2 Eval + Lab 5 | TA sprint continues |
+| 4:00 PM to 5:00 PM | Ch 4: 3-Layer Ticket Validation + Lab 6 + Exit | Demos, transfer exercise, Module 6 bridge |
 
 ## Directory map
 
 [Saturday](day1/README.md) · [Day 1 slides](https://zafarali110.github.io/ned-ai-bootcamp-slides/module-05-day-1/) · [Day 1 notebook](Module_5_Day1_Lab.ipynb)
 
-1. [Inference](day1/01_llm_inference/README.md) · Why did Python receive only 48?
-2. [Chatbot](day1/02_build_a_chatbot/README.md) · What survives the first turn?
-3. [Prompts](day1/03_prompt_engineering/README.md) · Which version works better?
-4. [Structured outputs](day1/04_structured_outputs/README.md) · Can a valid record still be wrong?
+1. [Ch 1 · LLM Inference](day1/01_llm_inference/README.md) · `streamlit run week5/day1/01_llm_inference/app.py`
+2. [Ch 2 · APIs, Memory & Files](day1/02_build_a_chatbot/README.md) · `streamlit run week5/day1/02_build_a_chatbot/app.py`
+3. [Ch 3 · Prompts & Safety](day1/03_prompt_engineering/README.md) · `streamlit run week5/day1/03_prompt_engineering/app.py`
+4. [Ch 4 · Structured Outputs](day1/04_structured_outputs/README.md) · `streamlit run week5/day1/04_structured_outputs/app.py`
 
 [Sunday](day2/README.md) · [Day 2 slides](https://zafarali110.github.io/ned-ai-bootcamp-slides/module-05-day-2/) · [Day 2 notebook](Module_5_Day2_Lab.ipynb)
 
@@ -46,11 +49,11 @@ In Microsoft Foundry, a catalog helps you choose a model. A deployment makes a m
 3. [LLM applications](day2/03_llm_applications/README.md) · What happens when the clerk submits the form?
 4. [SupportIQ starter](day2/04_supportiq_starter/README.md) · Build and demonstrate a checked assistant.
 
-Open the [offline playground](../playground/llm/index.html) in a browser. See the [slide source](https://github.com/ZafarAli110/ned-ai-bootcamp-slides/tree/main/decks/module-05) for both days.
+See [LIVE.md](LIVE.md) for Local Qwen (`llama.cpp`) first and Gemini API second. See the [slide source](https://github.com/ZafarAli110/ned-ai-bootcamp-slides/tree/main/decks/module-05) for both days.
 
 ## Setup
 
-Run from the repository root. The first section needs only Python. Install the remaining packages once. A virtual environment keeps the packages for this week together.
+Run from the repository root. A virtual environment keeps this week's packages together.
 
 ### macOS and Linux
 
@@ -68,13 +71,35 @@ py -3.12 -m venv week5/.venv
 python -m pip install -r week5/requirements.txt
 ```
 
-## Quick run commands
+## Quick Start: Terminal 1 (Local Qwen) -> Terminal 2 (Apps & Scripts)
+
+Chapters 1 and 2 talk to a real local Qwen3.5-4B model on `http://127.0.0.1:8080`.
+
+1. **Install `llama.cpp` once:** macOS `brew install llama.cpp` | Windows `winget install ggml.llamacpp` | [Download llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases)
+2. **Terminal 1 (leave running):**
 
 ```bash
-python week5/day1/01_llm_inference/01_words_to_tokens.py
-python week5/day1/02_build_a_chatbot/05_mini_chatbot.py
-python week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py
-python week5/day1/04_structured_outputs/04_mini_ticket_checker.py
+llama-server -hf unsloth/Qwen3.5-4B-GGUF:Q4_K_M --host 127.0.0.1 --port 8080 --alias qwen-local -c 4096 --jinja --chat-template-kwargs '{"enable_thinking":false}'
+```
+
+3. **Terminal 2 (run apps and scripts):**
+
+```bash
+# Interactive Streamlit mini-apps (one per Day 1 chapter)
+streamlit run week5/day1/01_llm_inference/app.py
+streamlit run week5/day1/02_build_a_chatbot/app.py
+streamlit run week5/day1/03_prompt_engineering/app.py
+streamlit run week5/day1/04_structured_outputs/app.py
+
+# Day 1 scripts (Local Qwen default; add --gemini for Google)
+python week5/day1/01_llm_inference/01_tokenize.py
+python week5/day1/01_llm_inference/02_next_token_odds.py
+python week5/day1/01_llm_inference/03_sampling_and_stopping.py
+python week5/day1/02_build_a_chatbot/03_mini_chatbot.py
+python week5/day1/03_prompt_engineering/02_compare_v1_v2.py
+python week5/day1/04_structured_outputs/01_validate_ticket.py
+
+# Day 2 scripts & full offline pytest check
 python week5/day2/01_langchain/02_similarity.py
 python week5/day2/01_langchain/05_mini_chain.py
 python week5/day2/02_model_providers/live.py
@@ -82,4 +107,4 @@ python week5/day2/03_llm_applications/01_deadline.py
 python -m pytest -q week5
 ```
 
-Default lessons use local examples. Follow [live setup](LIVE.md) for optional model calls. The starter has its own settings and one intentionally pending test. For local notebooks install JupyterLab in this environment and run `python -m jupyterlab`. Colab users can upload either notebook directly. All notebook data is embedded.
+Every Day 1 app and script works offline by default if Local Qwen or Gemini API is unavailable. Follow [LIVE.md](LIVE.md) to connect live models.

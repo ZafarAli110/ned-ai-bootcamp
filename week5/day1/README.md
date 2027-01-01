@@ -1,46 +1,45 @@
-# Saturday · From a complaint to a checked ticket
+# Saturday · From Local Qwen to a Checked Support Ticket
 
-[Setup](../README.md) · [Live model option](../LIVE.md) · [Practice notebook](../Module_5_Day1_Lab.ipynb)
+[Week 5 setup](../README.md) · [Live model setup (Local Qwen first)](../LIVE.md) · [Live Day 1 notebook](../Module_5_Day1_Lab.ipynb)
 
-## 9:00 AM · Solve three rows by hand
+Saturday splits cleanly into two halves:
+- **Morning (Chapters 1 & 2):** Understand how an LLM really works using **Local Qwen3.5-4B** (`llama.cpp`) first, then switch to **Gemini API** on the same Python client.
+- **Afternoon (Chapters 3 & 4):** Turn messy **SupportIQ** delivery complaints into validated tickets guarded by plain Python rules.
 
-A support clerk needs an order number, one category, whether the customer asked for a refund, and a short summary. Predict the fields before opening the scripts.
+Every chapter includes an interactive **Streamlit mini-app** (`app.py`) plus short CLI scripts and a purpose-led lab.
 
-| Case | Customer message |
-| --- | --- |
-| A | Order #4821 came 45 minutes late. My biryani was cold. I want my money back. |
-| B | My biryani was cold. |
-| C | Order #0071 came 45 minutes late. I do not want a refund. |
+## Before you run anything (Terminal 1)
 
-Underline the evidence. Can you borrow A’s number for B? Does the word refund settle C? What tie do you need the shop to resolve in A?
+Chapters 1 and 2 run against **Local Qwen3.5-4B** by default. Start it once and leave Terminal 1 open:
 
-<details><summary>After your prediction, check the shop policy</summary>
+- **Install `llama.cpp`:** macOS `brew install llama.cpp` | Windows `winget install ggml.llamacpp` | [Download llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases)
+- **Start the server:**
 
-The fictional shop gives delays priority as delivery. Cold food alone is food_quality. Everything else is other. Preserve every digit after #. Use null if there is no number. Record an affirmative request only. Python flags requests and missing numbers for staff review. No model can approve a refund.
+```bash
+llama-server -hf unsloth/Qwen3.5-4B-GGUF:Q4_K_M --host 127.0.0.1 --port 8080 --alias qwen-local -c 4096 --jinja --chat-template-kwargs '{"enable_thinking":false}'
+```
 
-| Case | ID | Category | Requested | Review |
-| --- | --- | --- | --- | --- |
-| A | 4821 | delivery | Yes | Yes |
-| B | Missing | food_quality | No | Yes |
-| C | 0071 | delivery | No | No |
+Verify `http://127.0.0.1:8080/health` returns HTTP 200, then run your Streamlit apps and scripts in **Terminal 2**.
 
-A classifier picks an allowed label. A generative model writes new content such as a summary. A correct label can coexist with a misleading summary.
+## Saturday timetable
 
-</details>
+| Time | Chapter | Mini-app | Protected lab |
+| --- | --- | --- | --- |
+| 9:00 AM to 10:30 AM | [01 · Inside an LLM](01_llm_inference/README.md) | `streamlit run week5/day1/01_llm_inference/app.py` | [Lab 1 · 15 min](01_llm_inference/lab1.md) |
+| 10:30 AM to 10:45 AM | Break | | |
+| 10:45 AM to 11:45 AM | [02 · APIs & System Roles](02_build_a_chatbot/README.md) | `streamlit run week5/day1/02_build_a_chatbot/app.py` | [Lab 2 · 20 min](02_build_a_chatbot/lab2.md) |
+| 11:45 AM to 1:00 PM | 02 · Memory, Streaming & Files | Same Chapter 2 app | [Lab 3 · 30 min](02_build_a_chatbot/lab3.md) |
+| 1:00 PM to 2:00 PM | Lunch and prayer | | |
+| 2:00 PM to 3:00 PM | [03 · SupportIQ Prompts](03_prompt_engineering/README.md) | `streamlit run week5/day1/03_prompt_engineering/app.py` | [Lab 4 · 20 min](03_prompt_engineering/lab4.md) |
+| 3:00 PM to 3:15 PM | Break | | |
+| 3:15 PM to 4:00 PM | 03 · Injection & V1 vs V2 Eval | Same Chapter 3 app | [Lab 5 · 20 min](03_prompt_engineering/lab5.md) |
+| 4:00 PM to 4:45 PM | [04 · 3-Layer Ticket Validation](04_structured_outputs/README.md) | `streamlit run week5/day1/04_structured_outputs/app.py` | [Lab 6 · 20 min](04_structured_outputs/lab6.md) |
+| 4:45 PM to 5:00 PM | Independent Transfer | Chapter 4 app (Exit tab) | [Exit · 15 min](04_structured_outputs/exit.md) |
 
-## Follow the day
+## Provider order
 
-| Time | Topic | Independent work |
-| --- | --- | --- |
-| 9:30 AM to 10:30 AM | [Generate text](01_llm_inference/README.md) | [Lab 1 · 15 min](01_llm_inference/lab1.md) |
-| 10:30 AM to 10:45 AM | Break | |
-| 10:45 AM to 11:45 AM | [Model access](02_build_a_chatbot/README.md) | [Lab 2 · 20 min](02_build_a_chatbot/lab2.md) |
-| 11:45 AM to 1:00 PM | Chat history and streaming | [Lab 3 · 30 min](02_build_a_chatbot/lab3.md) |
-| 1:00 PM to 2:00 PM | Lunch and prayer | |
-| 2:00 PM to 3:00 PM | [Write instructions](03_prompt_engineering/README.md) | [Lab 4 · 20 min](03_prompt_engineering/lab4.md) |
-| 3:00 PM to 3:15 PM | Break | |
-| 3:15 PM to 4:00 PM | Safety and comparison | [Lab 5 · 20 min](03_prompt_engineering/lab5.md) |
-| 4:00 PM to 4:45 PM | [Check fields](04_structured_outputs/README.md) | [Lab 6 · 20 min](04_structured_outputs/lab6.md) |
-| 4:45 PM to 5:00 PM | [Fresh order · 15 min](04_structured_outputs/exit.md) | Start with a blank file. |
+1. **Local Qwen (`--local`):** Best for Chapter 1 because `llama-server` exposes live `/tokenize`, real `logprobs`, and `/apply-template`.
+2. **Gemini API (`--gemini`):** Great for comparing hosted speed, quality, cost, and privacy, and as the zero-download path on low-RAM laptops or Colab.
+3. **Offline Snapshot (no flags):** Instant deterministic fallback if Wi-Fi or servers are down.
 
-Run from the repository root using the command at the top of each script. Read one demo, predict its output, then run it. To isolate a demo, comment out the other calls at the bottom. Save your own lab files outside generated outputs. Bring the comparison, one accepted ticket and one rejected example to Sunday.
+Bring your provider-choice note, V1 vs V2 grading sheet, one accepted ticket JSON, one rejected failure example, and your passing `pytest` test to Sunday.
