@@ -1,4 +1,4 @@
-"""Purpose: Beat the keyword trap with few-shot examples and a LangChain ChatPromptTemplate.
+"""Purpose: Explain why keyword checks fail and test unseen complaints with a LangChain ChatPromptTemplate.
 
 Run from the repository root:
     python week5/day1/03_prompt_engineering/01_prompt_template.py           # Local Qwen (default)
@@ -11,21 +11,43 @@ from pathlib import Path
 
 from langchain_core.prompts import ChatPromptTemplate
 
+# Why LangChain here? It wraps repeatable LLM steps into reusable building blocks that link with "|".
+# ChatPromptTemplate beats raw Python f-strings / .format() because:
+#   1. It builds the full [system, user] message list as one reusable object.
+#   2. It treats literal {braces} inside customer complaints as plain text (no KeyError crash).
+#   3. It plugs straight into Sunday's "prompt | model | parser" pipeline.
 RULE = (
     "Return yes only for an affirmative refund request. Else return no.\n"
     'Example: "Order #0912 came late. Please refund me." => yes\n'
     'Example: "Order #0912 came late. Please do not refund me." => no'
 )
-# Delimiters keep untrusted customer text separate from the system rule.
-PROMPT = ChatPromptTemplate.from_messages([("system", RULE), ("human", "<message>\n{message}\n</message>")])
-MESSAGES = ["Order #0912 came late. Please refund me.", "Order #0912 came late. Please do not refund me."]
+
+# "human" is LangChain's name for the "user" role.
+# {message} is a named placeholder slot (like ${message} in TypeScript template literals).
+# Calling PROMPT.invoke({"message": text}) replaces {message} with text inside <message>...</message>.
+PROMPT = ChatPromptTemplate.from_messages([
+    ("system", RULE),
+    ("human", "<message>\n{message}\n</message>"),
+])
+
+# Test on UNSEEN complaints, never on the same #0912 sentences already shown inside RULE.
+# Notice the keyword trap flips both ways:
+#   - Case 1 says "money back" (no word "refund", real answer is yes).
+#   - Case 2 says "do not want a refund" (contains "refund", real answer is no).
+MESSAGES = [
+    "Order #4821 came 45 minutes late. I want my money back.",
+    "Order #0071 came 45 minutes late. I do not want a refund.",
+]
 
 
 def main():
-    """Show why keyword search fails, render the template, and optionally call a live model."""
+    """Show the keyword trap, preview how {message} fills in, and optionally call a live model."""
     for text in MESSAGES:
         print(f"contains 'refund'? {'refund' in text.lower()} | {text}")
-    print("\nRendered user message:\n" + PROMPT.invoke({"message": MESSAGES[1]}).messages[1].content)
+
+    # .invoke() does NOT call the model yet; it only fills {message} and returns the message list.
+    preview = PROMPT.invoke({"message": MESSAGES[1]})
+    print("\nRendered user message (index 1):\n" + preview.messages[1].content)
 
     if "--preview" in sys.argv:
         return
@@ -45,6 +67,7 @@ def main():
         model=settings["MODEL_NAME"], base_url=settings["MODEL_URL"],
         api_key=settings["MODEL_KEY"], temperature=0, max_retries=0, timeout=45,
     )
+    # The pipe "|" passes the rendered [system, user] messages directly to the model.
     chain = PROMPT | chat
     try:
         for text in MESSAGES:
