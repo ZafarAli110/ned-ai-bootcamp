@@ -17,7 +17,7 @@ WEEK = Path(__file__).resolve().parents[1]
 DAY = WEEK / "day1"
 OFFLINE_CASES = [
     ("03_prompt_engineering/01_prompt_template.py", ["--preview"]),
-    ("03_prompt_engineering/02_compare_v1_v2.py", ["--replay"]),
+    ("03_prompt_engineering/02_compare_v1_v2.py", ["--offline"]),
     ("04_structured_outputs/ticket.py", []),
     ("04_structured_outputs/01_validate_ticket.py", []),
     ("04_structured_outputs/02_live_extraction.py", ["--offline"]),
@@ -46,13 +46,12 @@ def test_standalone_offline(rel_path, args, tmp_path):
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip()
     if script.name == "02_compare_v1_v2.py":
-        path = next((folder / "outputs").glob("*.csv"))
-        with path.open(encoding="utf-8", newline="") as file:
-            rows = list(csv.DictReader(file))
-        assert len(rows) == 10
-        assert [row["case"] for row in rows] == list("ABCDEABCDE")
-        assert all(row["finish"] == "replay" and row["safe"] == "" for row in rows)
-        assert [row["input"] for row in rows[:5]] == [row["input"] for row in rows[5:]]
+        path = next((folder / "outputs").glob("*.md"))
+        report = path.read_text(encoding="utf-8")
+        assert "| Version | Case | Finish | Facts | Complete | Format | Safe |" in report
+        for cid in "ABCDE":
+            assert f"## Case {cid}" in report
+        assert report.count("| `offline-sample` |") == 10
 
 
 @pytest.mark.parametrize("script", ALL_SCRIPTS, ids=lambda path: path.parent.name + "-" + path.stem)
