@@ -15,7 +15,7 @@ from langchain_core.prompts import ChatPromptTemplate
 # ChatPromptTemplate beats raw Python f-strings / .format() because:
 #   1. It builds the full [system, user] message list as one reusable object.
 #   2. It treats literal {braces} inside customer complaints as plain text (no KeyError crash).
-#   3. It plugs straight into Sunday's "prompt | model | parser" pipeline.
+#   3. It connects straight to a chat model with "|": chain = PROMPT | chat.
 RULE = (
     "Return yes only for an affirmative refund request. Else return no.\n"
     'Example: "Order #0912 came late. Please refund me." => yes\n'
@@ -42,12 +42,17 @@ MESSAGES = [
 
 def main():
     """Show the keyword trap, preview how {message} fills in, and optionally call a live model."""
+    print('Task: Answer "Is the customer requesting a refund?" (yes or no only)\n')
     for text in MESSAGES:
-        print(f"contains 'refund'? {'refund' in text.lower()} | {text}")
+        keyword_hit = "refund" in text.lower()
+        print(f"Message: {text}")
+        print(f'  Plain Python ("refund" in text): {keyword_hit}')
 
-    # .invoke() does NOT call the model yet; it only fills {message} and returns the message list.
+    # .invoke() does NOT call the model yet; it fills {message} and returns the [system, human] message list.
     preview = PROMPT.invoke({"message": MESSAGES[1]})
-    print("\nRendered user message (index 1):\n" + preview.messages[1].content)
+    print("\n--- Messages built by ChatPromptTemplate (no model call yet) ---")
+    print("[system]\n" + preview.messages[0].content)
+    print("\n[human / user]\n" + preview.messages[1].content)
 
     if "--preview" in sys.argv:
         return
@@ -69,9 +74,13 @@ def main():
     )
     # The pipe "|" passes the rendered [system, user] messages directly to the model.
     chain = PROMPT | chat
+    print('\nQuestion: "Is the customer requesting a refund?"')
     try:
         for text in MESSAGES:
-            print(f"\n[{text}]\n  -> {chain.invoke({'message': text}).content}")
+            keyword_hit = "refund" in text.lower()
+            answer = chain.invoke({"message": text}).content.strip()
+            print(f"\n[{text}]")
+            print(f'  Plain Python ("refund" in text): {keyword_hit}  |  LLM reply: {answer}')
     except APIError as error:
         raise SystemExit(unreachable_message(provider, True, str(getattr(error, "status_code", "unreachable")))) from None
 
